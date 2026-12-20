@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud_firestore {
+  match /databases/{database}/documents {
+    // A party is found only by its exact passcode; nobody can list parties.
+    match /parties/{code} {
+      allow get: if true;
+      allow list: if false;
+      // Only the setup script creates a party; it holds nothing but a timestamp.
+      allow create: if request.resource.data.keys().hasOnly(['created']);
+      allow update, delete: if false;
+      match /{col}/{id} {
+        allow get, list: if exists(/databases/$(database)/documents/parties/$(code));
+        allow create, update: if exists(/databases/$(database)/documents/parties/$(code))
+                              && col in ['chars', 'notes', 'sessions']
+                              && request.resource.data.size() < 60;
+        allow delete: if false;
+      }
+    }
+  }
+}
