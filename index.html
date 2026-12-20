@@ -729,9 +729,9 @@ function boot(d){
   drawGrid();
   if(c&&ROSTER.some(x=>x.id===c)){S.char=c;show('app');head();render()}
   snap();
-  // A join link (…/#join=<passcode>, e.g. from the QR code) fills in the passcode once, then is wiped from the address bar.
-  const jm=location.hash.match(/^#join=(.+)$/);
-  if(jm){let jc='';try{jc=normCode(decodeURIComponent(jm[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search);
+  // A join link (…/?join=<passcode> or …/#join=<passcode>, e.g. from the QR code) fills in the passcode once, then is wiped from the address bar.
+  const jm=location.hash.match(/^#join=(.+)$/)||location.search.match(/[?&]join=([^&]+)/);
+  if(jm){let jc='';try{jc=normCode(decodeURIComponent(jm[1]))}catch(e){}history.replaceState(null,'',location.pathname);
     if(jc){$('#g_code').value=jc;gate();$('#gatef').requestSubmit();return}}
   let code=null;try{code=LS&&LS.getItem('spl.code')}catch(e){}
   if(!code){gate();return}
