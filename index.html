@@ -736,7 +736,7 @@ function boot(d){
 function rerender(){if($('#pvx').classList.contains('on')){S.pending=true;return}const ae=document.activeElement;if($('#main').contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName)){S.pending=true;return}render()}
 // Data lives in Firestore under parties/<passcode>/{chars,sessions,notes}.
 // Nobody can list parties, so only people who know the passcode can find the data.
-const normCode=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'-');
+const normCode=v=>String(v||'').trim(); // case-sensitive
 let FS=null;
 function fsInit(){if(FS)return FS;if(!window.firebase||!window.LEDGER_FIREBASE)return null;
   const app=firebase.apps.length?firebase.app():firebase.initializeApp(window.LEDGER_FIREBASE);
