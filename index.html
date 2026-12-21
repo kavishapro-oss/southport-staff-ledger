@@ -535,6 +535,27 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .gquick.in .gqn{background:#fffdf6}
 .gquick.in #gqn{background:#fff}
 .gquick .gqrow .add{display:flex;align-items:center;justify-content:center;height:42px}
+@media(max-width:899px){.gpl{left:0;right:auto;width:min(340px,calc(100vw - 32px))}}
+
+/* scene cast + guided scene */
+.gcast{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gcc{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 10px 2px 3px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:13px;cursor:pointer;box-shadow:inset 4px 0 0 var(--flag)}
+.gcc .gav{width:26px;height:26px;border-width:1.5px}.gcc b{font-weight:800}
+.gcc button{border:0;background:none;color:var(--muted);font-size:16px;padding:0 0 0 2px;cursor:pointer;min-height:0}
+.gcc.pick[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gcc.pick[aria-pressed=true]::after{content:"✓";font-weight:800;margin-left:2px}
+.gccadd{min-height:34px}
+.gcastp{margin:10px 0 4px}.gcastp .lb{display:block;font:800 11px Nunito,sans-serif;letter-spacing:.06em;color:var(--orange);margin-bottom:6px}.gcastp>.mini{margin-top:8px;min-height:32px}
+.gscadd{display:flex;gap:8px;flex-wrap:wrap}.gscadd .gbtn{flex:1;min-width:200px;margin:0}
+.gscadd .gguide{border-radius:999px;min-height:48px}
+.gswq{width:100%;box-sizing:border-box;min-height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 12px;font-size:15px;margin-bottom:8px}
+.gswl .ggrp{margin:10px 0 6px}.gswc{display:flex;flex-wrap:wrap;gap:6px}
+.gswsec{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.gswsec .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:400 12px "Paytone One",sans-serif;font-style:normal}
+.gswsec span{flex:1;white-space:pre-wrap;font-size:14.5px}.gswsec button{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
+#wzsec{width:100%;box-sizing:border-box;min-height:70px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:10px 12px;font:inherit;font-size:16px}
+.gswr{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}.gswr>b{font:400 20px "Paytone One",sans-serif}.gswr p{margin:6px 0;white-space:pre-wrap}.gswr .gcast{margin:8px 0}.gswr ol{margin:6px 0;padding-left:20px}.gswr .nt{font-style:italic;color:var(--muted)}
+.gwz .gwzn{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 12px;margin-bottom:-8px;box-shadow:0 -8px 12px -8px rgba(38,54,74,.18)}
 
 @media(prefers-reduced-motion:reduce){#sel .sun{animation:none}.frame,nav.tabs button{transition:none}}
 </style>
@@ -841,7 +862,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.1';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.2';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1376,29 +1397,30 @@ function gStage0(){const s=gSes();if(!s)return `<h3>On stage</h3><p class="gdrop
   <div class="gdrop">${l.length?'Drag more in here':'Drag people, places or clues here (or tap +) to keep them handy this session. Tap one to see more.'}</div>`}
 function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.length-1)),c=sc[i];
   const sn=s.notes?`<div class="gsticky s"><b>Session notes</b><p>${esc(s.notes)}</p></div>`:'';
-  if(!c)return `<div class="gempty"><b>No scenes yet</b>Switch to Prep to plan this session.<br><button class="gbtn" data-g="mode" data-v="prep">Go to Prep</button></div>${sn}${gQuick(1)}`;
-  return `<div class="gplay"><div class="gsc">${sc.map((x,j)=>`<button data-g="cur" data-v="${j}" aria-current="${j===i}" class="${j<i?'done':''}">${j+1} · ${esc(x.title||'Scene')}</button>`).join('')}</div>
-  <div class="gscene"><div class="n">SCENE ${i+1} OF ${sc.length}</div><h3>${esc(c.title||'Untitled scene')}</h3>${c.text?`<p class="txt">${esc(c.text)}</p>`:''}
+  if(!c)return `<div class="gempty"><b>No acts yet</b>Switch to Prep to plan this session.<br><button class="gbtn" data-g="mode" data-v="prep">Go to Prep</button></div>${sn}${gQuick(1)}`;
+  return `<div class="gplay"><div class="gsc">${sc.map((x,j)=>`<button data-g="cur" data-v="${j}" aria-current="${j===i}" class="${j<i?'done':''}">${j+1} · ${esc(x.title||'Act')}</button>`).join('')}</div>
+  <div class="gscene"><div class="n">ACT ${i+1} OF ${sc.length}</div><h3>${esc(c.title||'Untitled act')}</h3>${c.text?`<p class="txt">${esc(c.text)}</p>`:''}${gCastRow(c,s)}
   ${(c.secrets||[]).some(x=>x.t&&x.t.trim())?`<div class="gsecrets"><span class="lb">SECRETS &amp; REVEALS</span>${c.secrets.map((x,k)=>x.t&&x.t.trim()?`<div class="gs1"><i class="no">${k+1}</i><span>${esc(x.t.trim())}</span></div>`:'').join('')}</div>`:''}
   ${c.notes?`<div class="gsticky"><b>Notes to self</b><p>${esc(c.notes)}</p></div>`:''}</div>
-  <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next scene →</button></div>${sn}${gQuick(1)}</div>`}
+  <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next act →</button></div>${sn}${gQuick(1)}</div>`}
 function gPrep(s){const sc=s.scenes||[];
-  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows scene by scene, with each scene's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
+  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows act by act, with each act's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
   <label for="gp_name">Session name</label><input id="gp_name" data-p="name" value="${esc(s.name||'')}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">
   <label for="gp_notes">Session notes <small>· the big picture and reminders for the whole night</small></label><textarea class="k" id="gp_notes" data-p="notes">${esc(s.notes||'')}</textarea>
-  ${sc.map((x,j)=>`<div class="gpsc"><div class="r"><b>Scene ${j+1}</b><button data-g="mv" data-v="${j}" data-d="-1" ${j?'':'disabled'} aria-label="Move scene up">↑</button><button data-g="mv" data-v="${j}" data-d="1" ${j<sc.length-1?'':'disabled'} aria-label="Move scene down">↓</button><button data-g="del" data-v="${j}" aria-label="Delete scene">🗑</button></div>${G.ask==='sc'+j?`<div class="gask" role="alert"><span>Delete scene ${j+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}
+  ${sc.map((x,j)=>`<div class="gpsc"><div class="r"><b>Act ${j+1}</b><button data-g="mv" data-v="${j}" data-d="-1" ${j?'':'disabled'} aria-label="Move act up">↑</button><button data-g="mv" data-v="${j}" data-d="1" ${j<sc.length-1?'':'disabled'} aria-label="Move act down">↓</button><button data-g="del" data-v="${j}" aria-label="Delete act">🗑</button></div>${G.ask==='sc'+j?`<div class="gask" role="alert"><span>Delete act ${j+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}
   <label>Title</label><input data-s="${j}" data-k="title" value="${esc(x.title||'')}" placeholder="e.g. The Tiger Lilly backroom" autocomplete="off">
+  <label>In this act <small>· people, places, clues and cases</small></label><div class="gcast">${(x.cast||[]).map(gFind).filter(Boolean).map(e=>`<span class="gcc" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b><button data-g="scx" data-v="${j}" data-id="${esc(e.id)}" aria-label="Take ${esc(e.name)} out of this act">×</button></span>`).join('')}<button class="mini gccadd" data-g="scpick" data-v="${j}">＋ Pick who &amp; what</button></div>
   <label>What happens <small>· setup, read-aloud, hooks</small></label><textarea data-s="${j}" data-k="text">${esc(x.text||'')}</textarea>
   <label>Secrets &amp; reveals <small>· write as much as you like in each</small></label>
-  ${(x.secrets?.length?x.secrets:[{t:''}]).map((y,k)=>`<div class="gsec"><span class="no">${k+1}</span><textarea class="sec" data-s="${j}" data-k="sec" data-i="${k}" aria-label="Scene ${j+1}, secret ${k+1}" placeholder="Secret ${k+1}…">${esc(y.t||'')}</textarea>${x.secrets?.length?`<button data-g="delsec" data-v="${j}" data-i="${k}" aria-label="Remove secret ${k+1}">×</button>`:''}</div>${G.ask==='sec'+j+'.'+k?`<div class="gask" role="alert"><span>Remove secret ${k+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, remove</button></div>`:''}`).join('')}
+  ${(x.secrets?.length?x.secrets:[{t:''}]).map((y,k)=>`<div class="gsec"><span class="no">${k+1}</span><textarea class="sec" data-s="${j}" data-k="sec" data-i="${k}" aria-label="Act ${j+1}, secret ${k+1}" placeholder="Secret ${k+1}…">${esc(y.t||'')}</textarea>${x.secrets?.length?`<button data-g="delsec" data-v="${j}" data-i="${k}" aria-label="Remove secret ${k+1}">×</button>`:''}</div>${G.ask==='sec'+j+'.'+k?`<div class="gask" role="alert"><span>Remove secret ${k+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, remove</button></div>`:''}`).join('')}
   <button class="mini addsec" data-g="addsec" data-v="${j}">+ Secret ${(x.secrets?.length||1)+1}</button>
   <label>Notes to self</label><textarea class="k" data-s="${j}" data-k="notes" style="min-height:90px">${esc(x.notes||'')}</textarea></div>`).join('')}
-  <button class="gbtn" data-g="addsc">+ Add scene</button>
+  <div class="gscadd"><button class="gbtn" data-g="addsc">+ Add act</button><button class="gbtn gguide" data-g="sw">🧭 Guided act · step by step</button></div>
   <div class="gbar"><span class="gsv${G.dirty?' dirty':''}" id="gsv" role="status">${G.dirty?'Unsaved changes':'All saved ✓'}</span><button class="sv" data-g="savenow">Save</button><button class="dn" data-g="done">Done · go to Play →</button></div></div>`}
 function gmRender(){if(!gLive())return;
   const ss=G.sessions||[];if(G.sessions&&!ss.some(s=>s.id===G.sel)){G.sel=(ss.find(s=>!s.archived)||ss[0])?.id||null}
   const cs=gSes();$('#gselb span').textContent=cs?(cs.name||'Untitled session'):'No session yet';$('#gselb').setAttribute('aria-expanded',!!G.pick);$('#gpl').classList.toggle('on',!!G.pick);
-  const act=ss.filter(s=>!s.archived),arc=ss.filter(s=>s.archived),cnt=s=>`${(s.scenes||[]).length} scene${(s.scenes||[]).length===1?'':'s'}${(s.stage||[]).length?' · '+s.stage.length+' on stage':''}`;
+  const act=ss.filter(s=>!s.archived),arc=ss.filter(s=>s.archived),cnt=s=>`${(s.scenes||[]).length} act${(s.scenes||[]).length===1?'':'s'}${(s.stage||[]).length?' · '+s.stage.length+' on stage':''}`;
   $('#gpl').innerHTML=`<div class="h"><span>Your sessions</span>${act.length>1?`<button class="rb${G.reord?' on':''}" data-g="reord">${G.reord?'Done':'⇅ Reorder'}</button>`:''}</div>`
    +(act.length?act.map((s,i)=>`<div class="row"><button role="option" data-g="sess" data-id="${esc(s.id)}" aria-selected="${s.id===G.sel}"><b>${esc(s.name||'Untitled session')}</b><small>${cnt(s)}</small></button>${G.reord?`<span class="mv"><button data-g="smv" data-id="${esc(s.id)}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-g="smv" data-id="${esc(s.id)}" data-d="1" ${i<act.length-1?'':'disabled'} aria-label="Move down">↓</button></span>`:''}</div>`).join(''):'<p class="em">No sessions yet.</p>')
    +`<button class="nw" data-g="new">+ New session</button>`
@@ -1406,7 +1428,7 @@ function gmRender(){if(!gLive())return;
   document.querySelectorAll('#gm .seg [data-g=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.mode));
   const s=gSes(),keep=['#gwho','#gmain','#gstage'].map(k=>$(k).scrollTop);
   $('#gwho').innerHTML=gWho();$('#gstage').innerHTML=gStage();
-  $('#gmain').innerHTML=!G.sessions?'<p class="loading">Opening the desk…</p>':!s?`<div class="gempty"><b>Welcome behind the desk</b>Create a session, plan its scenes in Prep, then run it in Play.<br><button class="gbtn" data-g="new">Create a session</button></div>`:G.mode==='prep'?gPrep(s):gPlay(s);
+  $('#gmain').innerHTML=!G.sessions?'<p class="loading">Opening the desk…</p>':!s?`<div class="gempty"><b>Welcome behind the desk</b>Create a session, plan its acts in Prep, then run it in Play.<br><button class="gbtn" data-g="new">Create a session</button></div>`:G.mode==='prep'?gPrep(s):gPlay(s);
   ['#gwho','#gmain','#gstage'].forEach((k,i)=>{$(k).scrollTop=keep[i]});
   [['who','#gwho'],['main','#gmain'],['stage','#gstage']].forEach(([k,id])=>$(id).classList.toggle('mon',G.mob===k));
   document.querySelectorAll('#gm .gmtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G.mob));
@@ -1484,7 +1506,41 @@ function gWzNext(skip){const w=G.wz,st=gWzSteps(w),k=st[w.i],f=$('#wzin'),v=f?f.
     const {id,...doc}=d;if(S.db)S.db.doc(gN('gmboard')+'/'+id).set(doc).catch(e=>gLog({a:'gbfail',m:String(e.message||e).slice(0,80)}));
     gmRender();gOpen(d.id);const o=document.createElement('p');o.className='gexpok';o.textContent='Added ✓';$('#gmdin').appendChild(o);return}
   w.i++;gWz()}
-const gClose=()=>{$('#gmd').classList.remove('on');if(G.ask&&String(G.ask).startsWith('gb'))G.ask=null};
+// ---------- scene cast + guided scene creation ----------
+function gCastRow(c,s){const l=(c.cast||[]).map(gFind).filter(Boolean);if(!l.length)return '';const st=new Set(s.stage||[]),miss=l.filter(e=>!st.has(e.id)).length;
+  return `<div class="gcastp"><span class="lb">IN THIS ACT</span><div class="gcast">${l.map(e=>`<button class="gcc" data-g="det" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b></button>`).join('')}</div>${miss?`<button class="mini" data-g="castst">＋ Put ${miss===l.length?'them all':'the rest'} on stage</button>`:''}</div>`}
+const SWSTEPS=['title','text','people','things','secrets','notes','review'];
+function gSwSteps(w){return w.only?['people','things']:SWSTEPS}
+function gSwPick(kinds,w){const sel=new Set(w.cast),q=(w.q||'').toLowerCase();const groups={};
+  gPeople().filter(e=>kinds.includes(e.kind)).forEach(e=>{const g=kinds.length>1?BKINDS[e.kind]+' · '+e.group:e.group;(groups[g]??=[]).push(e)});
+  return `<input class="gswq" id="gswq" type="search" placeholder="Search…" value="${esc(w.q||'')}" autocomplete="off" aria-label="Search">
+  <div class="gswl">${Object.entries(groups).map(([g,l])=>`<div class="ggrp">${esc(g)}</div><div class="gswc">${l.map(e=>`<button class="gcc pick" data-g="swpick" data-id="${esc(e.id)}" aria-pressed="${sel.has(e.id)}" data-s="${esc((e.name+' '+(e.sub||'')).toLowerCase())}" style="--flag:${BFLAG[e.kind]}${q&&!(e.name+' '+(e.sub||'')).toLowerCase().includes(q)?';display:none':''}">${gAv(e)}<b>${esc(e.name)}</b></button>`).join('')}</div>`).join('')}</div>`}
+function gSw(keep){const w=G.sw,st=gSwSteps(w),i=Math.min(w.i,st.length-1),k=st[i],sc0=keep?$('#gmdin').scrollTop:0;
+  const dots=`<div class="gwzd">${st.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div>`;
+  const nc=w.cast.length,last=i===st.length-1;
+  const nav=(next,skip)=>`<div class="gwzn">${i?'<button class="gbtn alt" data-g="swback">← Back</button>':''}${skip?'<button class="gbtn alt" data-g="swnext" data-v="skip">Skip</button>':''}<button class="gbtn" data-g="swnext">${next}</button></div>`;
+  let b='';
+  if(k==='title')b=`<h4>What's this act called?</h4><input id="wzin" value="${esc(w.title||'')}" placeholder="e.g. Breakfast at the Tiger Lilly" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p>${nav('Next →')}`;
+  if(k==='text')b=`<h4>What happens?</h4><textarea id="wzin" placeholder="Setup, read-aloud text, hooks…">${esc(w.text||'')}</textarea><p class="gwzh">Optional.</p>${nav('Next →',1)}`;
+  if(k==='people')b=`<h4>Who's in this act?</h4><p class="gwzh" style="margin:-4px 0 10px">Tap to pick as many as you like${nc?` · <b>${nc} picked</b>`:''}.</p>${gSwPick(['person'],w)}${nav(w.only&&false?'Done':'Next →')}`;
+  if(k==='things')b=`<h4>Any places, clues or cases?</h4><p class="gwzh" style="margin:-4px 0 10px">Tap to pick${nc?` · <b>${nc} picked in all</b>`:''}.</p>${gSwPick(['place','clue','case'],w)}${nav(w.only?'✓ Done':'Next →')}`;
+  if(k==='secrets')b=`<h4>Any secrets or reveals?</h4>${w.secrets.map((x,j)=>`<div class="gswsec"><i class="no">${j+1}</i><span>${esc(x)}</span><button data-g="swsecx" data-v="${j}" aria-label="Remove secret ${j+1}">×</button></div>`).join('')}
+    <textarea id="wzsec" placeholder="Secret ${w.secrets.length+1}…"></textarea><button class="mini" data-g="swsecadd" style="margin-top:6px">＋ Add secret ${w.secrets.length+1}</button><p class="gwzh">Optional. Add as many as you like, one at a time.</p>${nav('Next →',!w.secrets.length)}`;
+  if(k==='notes')b=`<h4>Notes to self?</h4><textarea id="wzin" placeholder="Reminders for running it…">${esc(w.notes||'')}</textarea><p class="gwzh">Optional.</p>${nav('Next →',1)}`;
+  if(k==='review'){const cl=w.cast.map(gFind).filter(Boolean);
+    b=`<h4>Does this look right?</h4><div class="gswr"><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}${cl.length?`<div class="gcast">${cl.map(e=>`<span class="gcc" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b></span>`).join('')}</div>`:''}${w.secrets.length?`<ol>${w.secrets.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${w.notes?`<p class="nt">${esc(w.notes)}</p>`:''}</div><p class="gwzh">Tap Back to change anything.</p>${nav('✓ Add act')}`}
+  $('#gmdin').innerHTML=`<div class="hd"><h3>${w.only?'Who & what is in this act':'Guided act'}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${dots}<div class="gwz">${b}</div>`;
+  $('#gmd').classList.add('on');$('#gmdin').scrollTop=sc0;const f=$('#wzin')||(!keep&&$('#wzsec'));if(f&&!keep)setTimeout(()=>f.focus(),40)}
+function gSwKeep(){const w=G.sw;if(!w)return;const k=gSwSteps(w)[w.i],f=$('#wzin');if(f&&['title','text','notes'].includes(k))w[k]=f.value.trim();const sq=$('#wzsec');if(sq&&sq.value.trim()){w.secrets.push(sq.value.trim());sq.value=''}}
+function gSwNext(skip){const w=G.sw,st=gSwSteps(w),k=st[w.i],s=gSes();if(!s)return;
+  if(k==='title'){const v=($('#wzin')?.value||'').trim();if(!v){$('#gferr').textContent='Give the act a name first.';$('#wzin').focus();return}w.title=v}
+  else if(skip&&['text','notes'].includes(k))w[k]='';else gSwKeep();w.q='';
+  if(w.i<st.length-1){w.i++;gSw();return}
+  if(w.only){const x=s.scenes[w.sc];if(x){x.cast=w.cast.slice();gDraft(s)}G.sw=null;gClose();gmRender();return}
+  const sc={...gScene(),title:w.title,text:w.text||'',secrets:w.secrets.map(t=>({t,shown:false})),notes:w.notes||'',cast:w.cast.slice()};
+  s.scenes=[...(s.scenes||[]),sc];G.sw=null;gSave(s);gLog({a:'swsave'});gClose();gmRender();
+  const l=document.querySelectorAll('#gmain .gpsc');l[l.length-1]?.scrollIntoView({block:'center'})}
+const gClose=()=>{$('#gmd').classList.remove('on');G.sw=null;if(G.ask&&String(G.ask).startsWith('gb'))G.ask=null};
 const GFORM={person:['Who they are','e.g. Harbour master, owes Lilly a favour'],place:['What it is','e.g. Fish market on the east docks'],clue:['What it is','e.g. Burnt page from Lockwood\'s ledger'],case:['One-line summary','e.g. Who is buying up the starsteel?']};
 function gForm(kind,id,pre){const x=id?gFind(id):null;pre=pre||{};kind=x?x.kind:kind;const k1=GKIND1[kind]||'person';
   const groups=[...new Set(gPeople().filter(e=>e.kind===kind).map(e=>e.group).filter(Boolean))],g0=x?x.group:(groups.find(g=>g!=='The party')||groups[0]||'');
@@ -1582,6 +1638,15 @@ function gAct(b,ev){if(!gLive())return;const a=b.dataset.g,v=b.dataset.v,s=gSes(
   if(a==='sess'){G.pick=false;if(G.dirty&&gSes())gSave(gSes());G.sel=b.dataset.id;G.open=null;G.ask=null;gLS('spl.gms',G.sel);gmRender()}
   if(a==='new'){G.pick=false;gNew()}
   if(a==='create'){gForm(v)}
+  if(a==='sw'){G.sw={i:0,cast:[],secrets:[]};gSw()}
+  if(a==='scpick'&&s){const x=s.scenes[+v];if(x){G.sw={i:0,only:true,sc:+v,cast:(x.cast||[]).slice(),secrets:[]};gSw()}}
+  if(a==='swpick'&&G.sw){const id=b.dataset.id,c=G.sw.cast,k=c.indexOf(id);if(k<0)c.push(id);else c.splice(k,1);gSw(1)}
+  if(a==='swnext'&&G.sw){gSwNext(v==='skip')}
+  if(a==='swback'&&G.sw){gSwKeep();G.sw.i=Math.max(0,G.sw.i-1);G.sw.q='';gSw()}
+  if(a==='swsecadd'&&G.sw){const t=$('#wzsec');if(t&&t.value.trim()){G.sw.secrets.push(t.value.trim());gSw(1);setTimeout(()=>$('#wzsec')?.focus(),30)}else t&&t.focus()}
+  if(a==='swsecx'&&G.sw){G.sw.secrets.splice(+v,1);gSw(1)}
+  if(a==='scx'&&s){const x=s.scenes[+v];if(x){x.cast=(x.cast||[]).filter(y=>y!==b.dataset.id);gDraft(s);gmRender()}}
+  if(a==='castst'&&s){const c=s.scenes[Math.max(0,Math.min(+s.cur||0,s.scenes.length-1))];if(c){s.stage=[...new Set([...(s.stage||[]),...(c.cast||[])])];gSave(s);gmRender()}}
   if(a==='wz'){G.wz={i:0,kind:null};gWz()}
   if(a==='wzk'&&G.wz){if(G.wz.kind!==v){G.wz.group=null;G.wz.ng=''}G.wz.kind=v;G.wz.i=1;gWz()}
   if(a==='wzgrp'&&G.wz){G.wz.group=v;G.wz.ng='';G.wz.i++;gWz()}
@@ -1633,8 +1698,9 @@ $('#gm').addEventListener('keydown',e=>{if(e.target.id==='gqn'&&e.key==='Enter'&
 $('#gmd').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;if(e.target.id==='gmd')return gClose();const b=e.target.closest('[data-g]');if(!b||b.disabled)return;if(b.dataset.g==='mclose')gClose();else gAct(b,e)});
 $('#gdice').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
   if(a==='dclose')$('#gdice').classList.remove('on');if(a==='dn'){G.dn=Math.max(1,Math.min(10,G.dn+(+b.dataset.v)));gDice()}if(a==='roll')gRoll(+b.dataset.d)});
-$('#gmd').addEventListener('keydown',e=>{if(!gLive()||!G.wz||e.target.id!=='wzin'||e.key!=='Enter'||e.isComposing)return;if(e.target.tagName==='TEXTAREA'&&e.shiftKey)return;if(e.target.tagName==='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();gWzNext(false)});
+$('#gmd').addEventListener('keydown',e=>{if(gLive()&&G.sw&&e.target.id==='wzin'&&e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();gSwNext(false);return}if(gLive()&&G.sw&&e.target.id==='wzsec'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const t=e.target;if(t.value.trim()){G.sw.secrets.push(t.value.trim());gSw(1);setTimeout(()=>$('#wzsec')?.focus(),30)}return}if(!gLive()||!G.wz||e.target.id!=='wzin'||e.key!=='Enter'||e.isComposing)return;if(e.target.tagName==='TEXTAREA'&&e.shiftKey)return;if(e.target.tagName==='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();gWzNext(false)});
 $('#gmd').addEventListener('submit',e=>{if(!gLive())return;e.preventDefault();if(e.target.id==='gform')gFormSave(e.target)});
+$('#gmd').addEventListener('input',e=>{if(!gLive()||e.target.id!=='gswq'||!G.sw)return;const q=e.target.value.toLowerCase();G.sw.q=e.target.value;document.querySelectorAll('#gmd .gcc.pick').forEach(x=>{x.style.display=!q||x.dataset.s.includes(q)?'':'none'})});
 $('#gmd').addEventListener('change',e=>{if(!gLive())return;if(e.target.id==='gexn'){G.expNotes=e.target.checked;$('#gexpt').value=gExpText(G.expNotes);return}if(e.target.id==='gf_grp'){const n=$('#gf_ng');n.hidden=e.target.value!=='__new';if(!n.hidden)n.focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){gClose();if(G.pick){G.pick=false;gmRe()}$('#gdice').classList.remove('on')}});
 document.addEventListener('click',e=>{if(G.pick&&e.target.isConnected&&!e.target.closest('.gpick')){G.pick=false;G.reord=false;$('#gpl').classList.remove('on');$('#gselb').setAttribute('aria-expanded','false')}});
