@@ -872,7 +872,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.3';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.4';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1325,7 +1325,9 @@ $('#gmpw').addEventListener('input',e=>{const n=e.target.value.length;dialSet(n*
 const GM_NOPE=['Nice try, tourist.','The Ministry thanks you for not peeking.','Wrong word. Security has been notified (not really).'];
 $('#gmf').addEventListener('submit',async e=>{e.preventDefault();const w=$('#gmpw').value.toLowerCase().replace(/[^a-z]/g,'');let ok=false;
   if(!GLIVE)ok=w===GM_WORD;
-  else if(w&&S.db){try{const k=await gKeyOf(w);GKEY=k;const d=await S.db.doc(gN('gmmeta')+'/key').get();ok=!!d.exists;if(ok)gLS('spl.gmk',k);else GKEY=''}catch(err){ok=false;GKEY=''}}
+  else if(w&&S.db){try{const k=await gKeyOf(w);GKEY=k;const d=await S.db.doc(gN('gmmeta')+'/key').get();ok=!!d.exists;
+    // signpost: the word's own key doc may point to the GM's real folder (so the word can change without moving data)
+    const f=ok&&d.data()?.folder;if(f&&/^[a-f0-9]{24}$/.test(f))GKEY=f;if(ok)gLS('spl.gmk',GKEY);else GKEY=''}catch(err){ok=false;GKEY=''}}
   if(!ok){$('#gmerr').textContent=GM_NOPE[Math.floor(Math.random()*GM_NOPE.length)];const f=$('#gmf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');dialSet(dialA+360);return}
   $('#gmpw').blur();gLS('spl.gm','1');punchIn({id:'gm',name:'Game Master',gm:true})});
 $('#gmback').addEventListener('click',()=>show('sel'));
