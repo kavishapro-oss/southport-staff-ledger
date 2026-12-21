@@ -521,6 +521,21 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .gwzr span{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--teal)}.gwzr p{margin:6px 0 0;white-space:pre-wrap;font-size:14px}
 .gcrow{flex-direction:column;gap:6px}.gguide{min-height:40px;width:100%}
 
+/* quick notes v2: compact, and in the main column during Play */
+.gquick .gqrow{display:flex;gap:6px;align-items:flex-start}
+#gqn{min-height:42px;height:42px;resize:none;overflow:hidden;line-height:1.35}
+.gquick .gqrow .add{flex:none;min-height:42px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.gqtags{align-items:center;gap:4px;margin:6px 0 8px}.gqtags span{font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
+.gqtags button{min-height:28px;padding:0 9px;font-size:12px}
+.gqn{padding:6px 8px 6px 14px;margin:0}.gqn p{margin:3px 0 5px;font-size:14px}.gqn .a button{min-height:26px;font-size:12px;padding:0 8px}
+.gqlist{display:grid;gap:6px}
+.gquick.in{margin-top:16px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--panel)}
+.gquick.in h3{margin-top:0}
+.gquick.in .gqlist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.gquick.in .gqn{background:#fffdf6}
+.gquick.in #gqn{background:#fff}
+.gquick .gqrow .add{display:flex;align-items:center;justify-content:center;height:42px}
+
 @media(prefers-reduced-motion:reduce){#sel .sun{animation:none}.frame,nav.tabs button{transition:none}}
 </style>
 </head>
@@ -826,7 +841,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.0';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.1';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1352,19 +1367,21 @@ function gDet(e,all){const {sh,hero:pic}=gSheet(e),st=sh&&sh.stats||{},sn=[['com
   ${e.notes?`<h5>GM notes</h5><p class="gnote">${esc(e.notes)}</p>`:''}
   ${e.open?.length?`<h5>Still unanswered</h5><ul>${e.open.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
   ${all&&sh&&sh.facts?.length?`<h5>On the player's sheet</h5><ul>${sh.facts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}</div>`}
-function gStage(){return gStage0()+gQuick()}
+// quick notes sit under the session notes in Play, and in the On stage column otherwise
+const gQIn=()=>G.mode==='play'&&!!gSes();
+function gStage(){return gStage0()+(gQIn()?'':gQuick())}
 function gStage0(){const s=gSes();if(!s)return `<h3>On stage</h3><p class="gdrop">Pick or create a session first.</p>`;
   const l=(s.stage||[]).map(gFind).filter(Boolean);
   return `<h3>On stage<small>${l.length?l.length+' this session':''}</small></h3>${l.map(e=>`<div class="gchip${G.open===e.id?' open':''}"><div class="h"><button class="o" data-g="tog" data-id="${esc(e.id)}" aria-expanded="${G.open===e.id}">${gAv(e)}<span><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span></button><button class="x" data-g="unstage" data-id="${esc(e.id)}" aria-label="Take ${esc(e.name)} off stage">×</button></div>${G.open===e.id?gDet(e):''}</div>`).join('')}
   <div class="gdrop">${l.length?'Drag more in here':'Drag people, places or clues here (or tap +) to keep them handy this session. Tap one to see more.'}</div>`}
 function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.length-1)),c=sc[i];
   const sn=s.notes?`<div class="gsticky s"><b>Session notes</b><p>${esc(s.notes)}</p></div>`:'';
-  if(!c)return `<div class="gempty"><b>No scenes yet</b>Switch to Prep to plan this session.<br><button class="gbtn" data-g="mode" data-v="prep">Go to Prep</button></div>${sn}`;
+  if(!c)return `<div class="gempty"><b>No scenes yet</b>Switch to Prep to plan this session.<br><button class="gbtn" data-g="mode" data-v="prep">Go to Prep</button></div>${sn}${gQuick(1)}`;
   return `<div class="gplay"><div class="gsc">${sc.map((x,j)=>`<button data-g="cur" data-v="${j}" aria-current="${j===i}" class="${j<i?'done':''}">${j+1} · ${esc(x.title||'Scene')}</button>`).join('')}</div>
   <div class="gscene"><div class="n">SCENE ${i+1} OF ${sc.length}</div><h3>${esc(c.title||'Untitled scene')}</h3>${c.text?`<p class="txt">${esc(c.text)}</p>`:''}
   ${(c.secrets||[]).some(x=>x.t&&x.t.trim())?`<div class="gsecrets"><span class="lb">SECRETS &amp; REVEALS</span>${c.secrets.map((x,k)=>x.t&&x.t.trim()?`<div class="gs1"><i class="no">${k+1}</i><span>${esc(x.t.trim())}</span></div>`:'').join('')}</div>`:''}
   ${c.notes?`<div class="gsticky"><b>Notes to self</b><p>${esc(c.notes)}</p></div>`:''}</div>
-  <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next scene →</button></div>${sn}</div>`}
+  <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next scene →</button></div>${sn}${gQuick(1)}</div>`}
 function gPrep(s){const sc=s.scenes||[];
   return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows scene by scene, with each scene's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
   <label for="gp_name">Session name</label><input id="gp_name" data-p="name" value="${esc(s.name||'')}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">
@@ -1422,15 +1439,15 @@ function gShare(id){const e=gFind(id);if(!e)return;const b=BOARD().find(x=>x.id=
   gmRender();gOpen(id);const o=document.createElement('p');o.className='gexpok';o.textContent='Shared ✓ It\'s on the players\' Board now.';$('#gmdin').appendChild(o)}
 // ---------- quick notes: jot during play, tag, turn into an entry later (gmnotes/<id>, saved at once) ----------
 const QTAG={person:'Person',place:'Place',clue:'Clue',case:'Case',other:'Other'};
-function gQuick(){const l=(G.qn||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)),open=l.filter(x=>!x.done),done=l.filter(x=>x.done),tg=G.qtag||'other';
+function gQuick(inMain){const l=(G.qn||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)),open=l.filter(x=>!x.done),done=l.filter(x=>x.done),tg=G.qtag||'other';
   const t=x=>new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   const row=x=>`<div class="gqn${x.done?' dn':''}" style="--flag:${BFLAG[x.tag]||'#d9cfae'}"><div class="m"><span class="tg">${QTAG[x.tag]||'Other'}</span><small>${esc(t(x))}${x.sname?' · '+esc(x.sname):''}</small></div><p>${esc(x.text)}</p>
    <div class="a">${x.done?`<button data-g="qundo" data-id="${esc(x.id)}">↩ Back to list</button>`:`${x.tag!=='other'?`<button data-g="qmake" data-id="${esc(x.id)}">＋ Make it a ${QTAG[x.tag].toLowerCase()}</button>`:''}<button data-g="qdone" data-id="${esc(x.id)}">✓ Done</button>`}</div></div>`;
-  return `<div class="gquick"><h3>Quick notes<small>${open.length?open.length+' to sort':''}</small></h3>
-  <textarea id="gqn" placeholder="Jot something down… (Enter to add, Shift+Enter for a new line)" aria-label="Quick note">${esc(G.qd||'')}</textarea>
-  <div class="gqtags" role="group" aria-label="Tag">${Object.entries(QTAG).map(([k,n])=>`<button data-g="qtag" data-v="${k}" aria-pressed="${tg===k}" style="--flag:${BFLAG[k]||'#d9cfae'}">${n}</button>`).join('')}<button class="add" data-g="qadd">Add</button></div>
-  ${open.map(row).join('')||'<p class="gqe">Nothing jotted yet.</p>'}
-  ${done.length?`<button class="ah" data-g="qdopen" aria-expanded="${!!G.qdOpen}">✓ Done (${done.length}) <i>${G.qdOpen?'▴':'▾'}</i></button>${G.qdOpen?done.map(row).join('')+(G.ask==='qclr'?`<div class="gask" role="alert"><span>Delete all ${done.length} done notes for good?</span><button data-g="no">No, keep them</button><button class="y" data-g="qclry">Yes, delete</button></div>`:`<button class="mini del" data-g="qclr" style="margin-top:6px">🗑 Clear done notes</button>`):''}`:''}</div>`}
+  return `<div class="gquick${inMain?' in':''}"><h3>Quick notes<small>${open.length?open.length+' to sort':''}</small></h3>
+  <div class="gqrow"><textarea id="gqn" rows="1" placeholder="Jot a note… (Enter adds it)" aria-label="Quick note">${esc(G.qd||'')}</textarea><button class="add" data-g="qadd">Add</button></div>
+  <div class="gqtags" role="group" aria-label="Tag"><span>Tag:</span>${Object.entries(QTAG).map(([k,n])=>`<button data-g="qtag" data-v="${k}" aria-pressed="${tg===k}" style="--flag:${BFLAG[k]||'#d9cfae'}">${n}</button>`).join('')}</div>
+  <div class="gqlist">${open.map(row).join('')||'<p class="gqe">Nothing jotted yet.</p>'}</div>
+  ${done.length?`<button class="ah" data-g="qdopen" aria-expanded="${!!G.qdOpen}">✓ Done (${done.length}) <i>${G.qdOpen?'▴':'▾'}</i></button>${G.qdOpen?'<div class="gqlist">'+done.map(row).join('')+'</div>'+(G.ask==='qclr'?`<div class="gask" role="alert"><span>Delete all ${done.length} done notes for good?</span><button data-g="no">No, keep them</button><button class="y" data-g="qclry">Yes, delete</button></div>`:`<button class="mini del" data-g="qclr" style="margin-top:6px">🗑 Clear done notes</button>`):''}`:''}</div>`}
 function gQSave(x){x._t=Date.now();const {id,...d}=x;if(S.db)S.db.doc(gN('gmnotes')+'/'+id).set(JSON.parse(JSON.stringify(d))).catch(e=>gLog({a:'qfail',m:String(e.message||e).slice(0,80)}))}
 function gQAdd(){const ta=$('#gqn'),text=(ta?ta.value:G.qd||'').trim();if(!text){ta&&ta.focus();return}
   const s=gSes(),x={id:'q'+Date.now().toString(36)+Math.floor(Math.random()*99),text,tag:G.qtag||'other',at:Date.now(),sess:s?s.id:'',sname:s?(s.name||''):'',done:false};
@@ -1625,7 +1642,7 @@ document.addEventListener('click',e=>{if(G.pick&&e.target.isConnected&&!e.target
 {
  $('#gm').addEventListener('input',e=>{if(!gLive())return;const t=e.target;
   if(G.ask){G.ask=null;document.querySelectorAll('#gm .gask').forEach(x=>x.remove())}
-  if(t.id==='gqn'){G.qd=t.value;return}
+  if(t.id==='gqn'){G.qd=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+4,160)+'px';return}
   if(t.id==='gq'){G.q=t.value;const w=document.createElement('div');w.innerHTML=gWho();$('#gwl').replaceWith(w.querySelector('#gwl'));return}
   const s=gSes();if(!s)return;
   if(t.dataset.p){s[t.dataset.p]=t.value;if(t.dataset.p==='name'){const hb=$('#gmain .gsact b');if(hb)hb.textContent=t.value||'Untitled session';const o=$('#gselb span');if(o)o.textContent=t.value||'Untitled session'}}
