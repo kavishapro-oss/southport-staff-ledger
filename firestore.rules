@@ -10,10 +10,12 @@ service cloud.firestore {
       allow update, delete: if false;
       match /{col}/{id} {
         allow get, list: if exists(/databases/$(database)/documents/parties/$(code));
+        // gm_<key>_* = the GM's private collections: the key comes from the GM password and is never stored in the site.
         allow create, update: if exists(/databases/$(database)/documents/parties/$(code))
-                              && col in ['board', 'chars', 'notes', 'sessions']
+                              && (col in ['board', 'chars', 'notes', 'sessions'] || col.matches('gm_[a-f0-9]{24}_[a-z]+'))
                               && request.resource.data.size() < 60;
-        allow delete: if false;
+        allow delete: if exists(/databases/$(database)/documents/parties/$(code))
+                      && col.matches('gm_[a-f0-9]{24}_[a-z]+');
       }
     }
   }

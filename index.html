@@ -221,6 +221,306 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .qs{margin:0;padding-left:20px}.qs li{margin:4px 0;font-size:15px;line-height:1.45}
 .src{font-size:13px;color:var(--muted);margin-top:16px}
 
+/* ---------- GM: secret login (long-press the badge) ---------- */
+.selhd .badge{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .5s cubic-bezier(.4,1.4,.5,1)}
+.selhd .badge.press{transform:scale(.94) rotateY(25deg)}
+.selhd .badge.flip{transform:rotateY(90deg);transition:transform .32s ease-in}
+#gml{overflow-y:auto;background:linear-gradient(180deg,#8fd3e6 0%,#c9ecee 32%,#f8f0d4 62%) fixed;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 140px}
+#gml .back{position:relative;width:min(62vw,240px);aspect-ratio:1;border-radius:50%;background:var(--ink);border:8px solid #e9ecee;box-shadow:0 10px 24px rgba(38,54,74,.35);margin:6px auto 0;animation:gmflip .45s cubic-bezier(.2,1.3,.5,1)}
+@keyframes gmflip{from{transform:rotateY(90deg)}to{transform:none}}
+#gml .back::before{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dashed var(--brass)}
+#gml .ticks{position:absolute;inset:11%}
+#gml .ticks i{position:absolute;left:50%;top:0;height:100%;width:2px;margin-left:-1px}
+#gml .ticks i::before{content:"";display:block;width:2px;height:8px;background:#f8f0d4}
+#gml .dial{position:absolute;left:50%;top:50%;width:54%;height:54%;margin:-27% 0 0 -27%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6d77b,#c99a4e);box-shadow:0 4px 0 #8f6a2e;transition:transform .35s cubic-bezier(.3,1.4,.5,1);touch-action:none;cursor:grab}
+#gml .dial::before{content:"";position:absolute;left:50%;top:6%;width:5px;height:22%;margin-left:-2.5px;border-radius:3px;background:var(--ink)}
+#gml .dial::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid rgba(143,106,46,.5)}
+#gml .dept{font:22px Yellowtail,cursive;color:var(--orange);margin-top:18px}
+#gml h1{font-size:clamp(28px,8vw,38px);margin-top:2px}
+#gml p{color:var(--muted);margin:6px auto 0;max-width:32ch}
+#gml form{width:min(100%,340px);margin:18px auto 0}
+#gml input{width:100%;min-height:54px;border:3px solid var(--ink);border-radius:14px;background:#fff;text-align:center;font:22px "Special Elite",monospace;letter-spacing:.2em;color:var(--ink);padding:0 12px}
+#gml .go{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;background:var(--orange);color:#fff;font-weight:800;font-size:17px}
+#gml .err{min-height:24px;margin-top:10px;font:20px Yellowtail,cursive;color:var(--stamp)}
+#gml .lob{margin-top:6px;border:0;background:none;color:var(--muted);text-decoration:underline;min-height:44px}
+#gml form.shake{animation:gmshake .4s}
+@keyframes gmshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#tcard.gold .tc{background:linear-gradient(135deg,#f6d77b,#d9a441 55%,#f3cf6d);color:#3a2a10}
+/* ---------- GM screen ---------- */
+#gm{background:var(--bg)}
+#gm .ghd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--ink);color:#f8f0d4;border-bottom:5px solid var(--orange)}
+#gm .ghd .gl{width:40px;height:40px;border-radius:50%;background:#f8f0d4;color:var(--ink);display:grid;place-items:center;font:400 14px "Paytone One",sans-serif;border:3px solid var(--brass);flex:none}
+#gm .ghd h2{font-size:22px;color:#f8f0d4;margin-right:auto}
+#gm .ghd h2 small{display:block;font:16px Yellowtail,cursive;color:var(--sky)}
+#gm .gpick{position:relative}
+#gselb{display:flex;align-items:center;gap:8px;min-height:40px;max-width:240px;border-radius:999px;border:0;background:#f4cd6e;color:var(--ink);font-weight:800;padding:0 14px;font-size:14px;box-shadow:0 3px 0 #c99a4e}
+#gselb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gselb i{font-style:normal;font-size:12px;transition:transform .2s}
+#gselb[aria-expanded=true] i{transform:rotate(180deg)}
+.gpl{position:absolute;right:0;top:calc(100% + 10px);z-index:50;width:min(320px,calc(100vw - 24px));max-height:min(420px,70vh);overflow-y:auto;background:var(--bg);border:3px solid var(--ink);border-radius:18px;padding:8px;box-shadow:0 16px 34px rgba(38,54,74,.35);display:none;color:var(--ink)}
+.gpl.on{display:block;animation:gpop .18s cubic-bezier(.2,1.4,.5,1)}
+.gpl .h{display:flex;align-items:center;gap:8px;font:400 14px "Paytone One",sans-serif;color:var(--orange);padding:2px 4px 6px 8px}
+.gpl .h span{flex:1}
+.gpl .h .rb{width:auto;display:inline-block;margin:0;padding:4px 12px;border-radius:999px;background:var(--panel2);font:800 12px Nunito,sans-serif;color:var(--ink)}
+.gpl .h .rb.on{background:var(--teal);color:#fff}
+.gpl .em{color:var(--muted);font-size:14px;margin:4px 8px 8px}
+.gpl .ah{margin-top:10px;border-top:2px dashed var(--line);border-radius:0;padding:10px 8px 6px;font-weight:800;color:var(--muted);font-size:14px}
+.gpl .ah i{font-style:normal;float:right}
+.gpl .row.arc>button[role=option]{opacity:.75}
+.gpl .ua{flex:none;width:auto;margin:0;padding:6px 10px;border-radius:999px;background:var(--panel2);font-weight:800;font-size:12px;text-align:center}
+.gpl button{display:block;width:100%;text-align:left;border:2px solid transparent;background:none;border-radius:12px;padding:8px 10px;color:var(--ink);margin-bottom:2px}
+.gpl button b{display:block;font:400 16px/1.2 "Paytone One",sans-serif}
+.gpl button small{color:var(--muted);font-size:12px}
+.gpl button:hover{background:var(--panel2)}
+.gpl button[aria-selected=true]{background:#fff3e6;border-color:var(--orange)}
+.gpl .nw{margin-top:6px;text-align:center;background:var(--orange);color:#fff;font-weight:800;border-radius:999px;padding:10px}
+.gpl .nw:hover{background:#d96f3f}
+#gm .seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+#gm .seg button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:none;color:#f8f0d4;font-weight:800;font-size:14px}
+#gm .seg button[aria-pressed=true]{background:#f8f0d4;color:var(--ink)}
+#gm .hb{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#f8f0d4;font-weight:800;font-size:14px}
+#gm .hb.o{background:var(--orange);color:#fff}
+#gm .fsb{background:rgba(255,255,255,.14);color:#f8f0d4}
+#gm .gcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(240px,290px);gap:14px;padding:14px}
+#gm .gcol{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;overflow-y:auto;min-height:0}
+#gm .gcol>h3{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#gm .gcol>h3 small{font:13px Nunito,sans-serif;color:var(--muted);margin-left:auto}
+#gm .gmtabs{display:none}
+/* who's who */
+.gkinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gkinds button{min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-weight:800;font-size:13px;color:var(--ink);padding:0 2px}
+.gkinds button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gq{width:100%;min-height:40px;margin-top:8px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:0 10px;font-size:15px}
+.ggrp{font:400 15px "Paytone One",sans-serif;color:var(--orange);margin:14px 2px 6px}
+.gwho{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-left:7px solid var(--flag);border-radius:12px;padding:6px 6px 6px 10px;margin-bottom:6px;color:var(--ink);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.gwho .t{flex:1;min-width:0}.gwho b{display:block;font:400 15px/1.15 "Paytone One",sans-serif}
+.gwho small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gwho .gadd{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--panel2);color:var(--ink);font-weight:800;font-size:18px;line-height:1;margin:0}
+.gwho .gadd[disabled]{background:var(--teal);color:#fff;opacity:1}
+.gav{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--ink);background:#dfe9e6;display:grid;place-items:center;font:400 14px "Paytone One",sans-serif;color:var(--muted)}
+.gav img,.gav svg{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.gghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);background:#f4cd6e;color:var(--ink);font:400 16px "Paytone One",sans-serif;padding:8px 14px;border-radius:12px;box-shadow:0 10px 20px rgba(38,54,74,.3)}
+/* on stage */
+#gstage.hot{outline:3px dashed var(--orange);outline-offset:-6px;background:#fff3e6}
+.gdrop{border:2px dashed var(--line);border-radius:12px;padding:14px 10px;text-align:center;color:var(--muted);font-size:14px}
+.gchip{background:#fff;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.gchip>.h{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px}
+.gchip>.h button.o{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;text-align:left;color:var(--ink);padding:0;min-height:36px}
+.gchip>.h b{font:400 15px/1.1 "Paytone One",sans-serif}.gchip>.h small{display:block;color:var(--muted);font-size:12px}
+.gchip .x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--panel2);color:var(--muted);font-size:16px;line-height:1}
+.gchip.open{border-color:var(--orange);box-shadow:0 6px 14px rgba(38,54,74,.12)}
+.gdet{padding:2px 12px 12px;font-size:14px}
+.gdet .pic{width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:3px solid var(--ink);margin-bottom:8px;background:#dfe9e6}
+.gdet .pic img,.gdet .pic svg{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.gdet .tag{font:18px Yellowtail,cursive;color:var(--muted)}
+.gdet h5{font:400 14px "Paytone One",sans-serif;color:var(--orange);margin:10px 0 4px}
+.gdet ul{margin:0;padding-left:18px}.gdet li{margin:3px 0;line-height:1.4}
+.gdet li .e{font-size:11px;font-weight:800;color:var(--teal);margin-left:4px;white-space:nowrap}
+.gdet .sh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.gpips{display:inline-flex;gap:3px;vertical-align:middle}.gpips i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink)}.gpips i.on{background:var(--stamp);border-color:var(--stamp)}
+/* play */
+.gplay{max-width:820px;margin:0 auto}
+.gsc{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.gsc button{flex:none;max-width:200px;min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsc button.done{opacity:.5}
+.gsc button[aria-current=true]{background:var(--orange);border-color:var(--orange);color:#fff;opacity:1}
+.gscene{position:relative;background:#fff3e6;border:3px solid var(--orange);border-radius:16px;padding:14px 16px;margin-top:10px}
+.gscene .n{font:400 13px "Paytone One",sans-serif;color:var(--orange);letter-spacing:.04em}
+.gscene h3{font-size:26px;margin:2px 0 6px}
+.gscene .txt{white-space:pre-wrap;font-size:17px;line-height:1.55;margin:0}
+.gsecrets{background:var(--ink);color:#f8f0d4;border-radius:12px;padding:10px 14px;margin-top:12px}
+.gsecrets .lb{display:inline-block;background:#f8f0d4;color:var(--stamp);font-weight:800;font-size:12px;padding:2px 8px;border-radius:4px;letter-spacing:.06em}
+.gsecrets button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;color:#f8f0d4;font-size:16px;line-height:1.4;padding:7px 0;min-height:40px}
+.gsecrets button i{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--sky);margin-top:1px;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}
+.gsecrets button[aria-pressed=true]{color:#9fb3c8;text-decoration:line-through}
+.gsecrets button[aria-pressed=true] i{background:var(--teal);border-color:var(--teal);color:#fff}
+.gsticky{background:#f4cd6e;border-radius:4px;padding:10px 14px;margin-top:12px;box-shadow:0 4px 10px rgba(38,54,74,.12);transform:rotate(-.4deg)}
+.gsticky b{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.gsticky p{margin:4px 0 0;font:18px/1.45 Kalam,cursive;white-space:pre-wrap;color:var(--cardink)}
+.gsticky.s{background:#d8efe9;transform:rotate(.3deg)}
+.gnav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.gnav button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--panel2);color:var(--ink);font-weight:800}
+.gnav button.nx{background:var(--teal);color:#fff}
+.gnav button[disabled]{opacity:.35}
+.gempty{text-align:center;color:var(--muted);padding:40px 10px}
+.gempty b{display:block;font:400 22px "Paytone One",sans-serif;color:var(--ink);margin-bottom:6px}
+.gbtn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--orange);color:#fff;font-weight:800;margin-top:12px}
+/* prep */
+.gprep{max-width:820px;margin:0 auto}
+.gprep label{display:block;font-weight:800;margin:12px 0 4px;font-size:14px}
+.gprep label small{font-weight:400;color:var(--muted)}
+.gprep input,.gprep textarea{width:100%;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font:16px/1.45 Nunito,sans-serif}
+.gprep input{min-height:44px}
+.gprep textarea{min-height:90px;resize:vertical;background:#fff}
+.gprep textarea.k{font:18px/28px Kalam,cursive;background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(95,179,166,.35) 27px 28px),#fffdf5;background-attachment:local;background-position:0 9px;min-height:120px}
+.gprep textarea.sec{background:#26364a;color:#f8f0d4;border-color:#26364a}
+.gpsc{background:var(--panel);border:2px solid var(--line);border-left:7px solid var(--orange);border-radius:14px;padding:4px 14px 14px;margin-top:14px}
+.gpsc .r{display:flex;align-items:center;gap:6px;margin-top:8px}
+.gpsc .r b{font:400 15px "Paytone One",sans-serif;color:var(--orange);margin-right:auto}
+.gpsc .r button{width:36px;height:36px;border-radius:10px;border:0;background:var(--panel2);color:var(--ink);font-weight:800}
+.gbar{position:sticky;bottom:-12px;z-index:3;display:flex;align-items:center;gap:8px;margin:18px -12px -12px;padding:10px 12px;background:#fffaf0;border-top:2px solid var(--line);box-shadow:0 -6px 14px rgba(38,54,74,.08)}
+.gsv{flex:1;font-size:14px;color:var(--muted);font-weight:700}
+.gbar button{min-height:44px;padding:0 16px;border-radius:999px;border:0;font-weight:800}
+.gbar .sv{background:var(--panel2);color:var(--ink)}.gbar .dn{background:var(--teal);color:#fff}
+@media(max-width:899px){.gbar{bottom:-10px;margin:18px -2px 0}.gbar .sv{padding:0 12px}.gbar .dn{padding:0 12px}}
+.gtip{font-size:14px;color:var(--muted);background:var(--panel2);border-radius:12px;padding:10px 12px;margin:0 0 6px}
+/* dice pop-up */
+#gdice{position:fixed;right:16px;top:76px;z-index:45;width:min(300px,calc(100vw - 32px));background:var(--ink);color:#f8f0d4;border-radius:18px;padding:14px;box-shadow:0 16px 34px rgba(38,54,74,.4);display:none}
+#gdice.on{display:block;animation:gpop .22s cubic-bezier(.2,1.4,.5,1)}
+@keyframes gpop{from{transform:scale(.85);opacity:0}}
+#gdice .r1{display:flex;align-items:center;gap:8px}
+#gdice .r1 b{font:400 18px "Paytone One",sans-serif;flex:1}
+#gdice .r1 button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#f8f0d4;font-size:20px;line-height:1}
+#gdice .cnt{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:14px}
+#gdice .cnt button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#f8f0d4;font-weight:800}
+#gdice .dz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#gdice .dz button{min-height:42px;border-radius:10px;border:0;background:#8fd0c4;color:var(--ink);font:400 16px "Paytone One",sans-serif;box-shadow:0 3px 0 #4c9488}
+#gdice .dz button[data-d="20"]{background:var(--orange);color:#fff;box-shadow:0 3px 0 #b4572c}
+#gdice .res{text-align:center;margin-top:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}
+#gdice .res small{display:block;color:var(--sky);font-size:13px}
+#gdice .res b{font:400 52px/1.05 "Paytone One",sans-serif}
+#gdice .hist{font-size:12px;color:#9fb3c8;margin-top:8px;text-align:center;min-height:16px}
+@media(max-width:899px){
+  #gm .ghd{gap:8px;padding-left:12px;padding-right:12px}
+  #gm .ghd h2{font-size:18px}
+  #gm .ghd h2 small{display:none}
+  #gm .hb,#gm .seg button{padding:0 11px}
+  #gm .gcols{display:block;padding:10px;overflow-y:auto}
+  #gm .gcol{display:none;overflow:visible;border:0;background:none;padding:2px}
+  #gm .gcol.mon{display:block}
+  #gm .gmtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--ink);background:var(--bg)}
+  #gm .gmtabs button{min-height:48px;border:0;border-radius:12px;font-weight:800;color:var(--ink);background:#f2a57f;opacity:.45}
+  #gm .gmtabs button:nth-child(2){background:#f4cd6e}#gm .gmtabs button:nth-child(3){background:#8fd0c4}
+  #gm .gmtabs button[aria-selected=true]{opacity:1}
+}
+#gmd .card{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;border-top:4px solid var(--ink);padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#gmd .hd{display:flex;align-items:flex-start;gap:10px}#gmd .hd h3{flex:1;margin:4px 0 0}
+#gmd .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel2);color:var(--ink);font-size:24px;flex:none}
+#gmd .gdet{padding:0;font-size:15px}
+#gmd .gbtn{width:100%}
+.gwho img,.gwho svg{pointer-events:none;-webkit-user-drag:none}
+
+.gsv.dirty{color:var(--orange)}
+
+.gsec{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.gsec .no{flex:none;width:30px;height:30px;margin-top:8px;border-radius:50%;background:var(--ink);color:#f8f0d4;display:grid;place-items:center;font:400 15px "Paytone One",sans-serif}
+.gsec textarea{flex:1;min-height:70px}
+.gsec button{flex:none;min-width:34px;height:34px;margin-top:6px;border-radius:10px;border:0;background:var(--panel2);color:var(--muted);font-weight:800;padding:0 8px}
+.gsecrets button span{white-space:pre-wrap}
+.gsecrets .hint{display:block;color:#9fb3c8;font-size:12px;margin-top:4px}
+
+.gsact{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.gsact b{flex:1;min-width:0;font:400 20px "Paytone One",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsact .mini{min-height:38px;padding:0 14px}
+.gsact .del.sure{background:var(--stamp);color:#fff}
+
+.gask{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fde4d4;border:2px solid var(--stamp);border-radius:12px;padding:8px 10px;margin:8px 0}
+.gask span{flex:1;min-width:140px;font-weight:800;color:#9a2d24}
+.gask button{min-height:40px;padding:0 14px;border-radius:999px;border:0;font-weight:800;background:#fff;color:var(--ink)}
+.gask button.y{background:var(--stamp);color:#fff}
+.gsec+.gask{margin:-2px 0 10px 38px}
+
+.gpl .row{display:flex;align-items:center;gap:4px}
+.gpl .row>button{flex:1;min-width:0}
+.gpl .mv{display:flex;flex-direction:column;gap:2px;flex:none}
+.gpl .mv button{width:30px;height:26px;padding:0;margin:0;text-align:center;border-radius:8px;background:var(--panel2);font-weight:800;font-size:13px;line-height:1}
+.gpl .mv button[disabled]{opacity:.3}
+
+.gsecrets .gs1{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:16px;line-height:1.4}
+.gsecrets .gs1+.gs1{border-top:1px solid rgba(248,240,212,.12)}
+.gsecrets .gs1 .no{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(248,240,212,.15);display:grid;place-items:center;font:400 13px "Paytone One",sans-serif;font-style:normal;margin-top:1px}
+.gsecrets .gs1 span{flex:1;white-space:pre-wrap}
+
+/* create button, default icons, create form */
+.gcreate{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:2px dashed var(--ink);background:#fff7e6;color:var(--ink);font:400 16px "Paytone One",sans-serif;cursor:pointer}
+.gcreate span{font-size:20px;line-height:1;color:var(--orange)}
+.gcreate:hover{background:#ffefd2}
+.gav.ic{background:var(--fl)}
+.gav.ic svg{width:66%;height:66%;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;object-fit:contain}
+.gav.ic.big{width:52px;height:52px;border-width:3px;margin-right:2px}
+.gnote{white-space:pre-wrap;margin:0;padding:10px 12px;border-radius:12px;background:#fff7e6;border:2px solid var(--line)}
+.gmine{display:flex;gap:8px;margin-top:10px}
+#gmd .gask{margin-top:8px}
+.gform label{display:block;font-weight:800;font-size:13px;margin:12px 0 4px;color:var(--ink)}
+.gform label small{font-weight:600;color:var(--muted)}
+.gform input,.gform select,.gform textarea{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font:inherit;font-size:16px;box-sizing:border-box}
+.gform select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2326364a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px;padding-right:36px}
+.gform #gf_ng{margin-top:8px}.gform #gf_ng[hidden]{display:none}
+.gform textarea{min-height:110px;resize:vertical}
+.gform input:focus,.gform select:focus,.gform textarea:focus{outline:none;border-color:var(--teal)}
+.gferr{color:#c0392b;font-weight:700;min-height:1.2em;margin:8px 0 4px}
+.gmine .mini{min-height:38px;padding:0 14px}.gmine .del{color:#9a2d24}
+#gmd form.gform{background:none;max-width:none;max-height:none;overflow:visible;border-radius:0;border-top:0;padding:0}
+.gedtip{font-size:12.5px;color:var(--muted);margin:6px 0 0;font-style:italic}
+.gform .gedtip{margin:6px 0 10px}
+
+.gexp{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
+.gexp:hover{background:#34495f}
+.gexp i{font-style:normal;background:var(--orange);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px;padding:0 5px}
+.gexpck{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:14px;margin:0 0 8px;cursor:pointer}
+.gexpck small{font-weight:600;color:var(--muted)}.gexpck input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--teal)}
+.gexpt{width:100%;box-sizing:border-box;min-height:260px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre}
+.gexpb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gexpb .gbtn{flex:1;width:auto;min-width:120px;margin:0}
+#gmd .gexpb .gbtn{width:auto}
+.gbtn.alt{background:var(--panel2,#efe4c2);color:var(--ink)}
+.gexpok{font-weight:800;color:var(--teal);min-height:1.2em;margin:8px 0 0}
+#gmd label.gexpck{display:flex;margin:0 0 8px}
+#gmd .gexpck input{appearance:auto;min-height:0;padding:0}
+#gwho>h3{white-space:nowrap}#gwho .gexp{font-size:12.5px;padding:0 10px}
+
+#gmd .gshare{margin-top:10px;background:var(--teal)}
+.gshask label{flex-basis:100%;margin:4px 0 0!important;font-size:13px;color:#9a2d24}
+.gshask textarea{flex-basis:100%;min-height:70px;border-radius:10px;border:2px solid var(--line);padding:8px 10px;font:inherit;font-size:15px;background:#fff;color:var(--ink);box-sizing:border-box}
+.gpub{white-space:pre-wrap;margin:0 0 8px}
+
+/* quick notes */
+.gquick{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+.gquick h3{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.gquick h3 small{margin-left:auto;font:800 12px Nunito,sans-serif;color:var(--orange)}
+#gqn{width:100%;box-sizing:border-box;min-height:64px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 10px;font:inherit;font-size:15px;resize:vertical}
+#gqn:focus{outline:none;border-color:var(--teal)}
+.gqtags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.gqtags button{min-height:32px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:12.5px;cursor:pointer}
+.gqtags button[aria-pressed=true]{background:var(--flag);border-color:var(--ink)}
+.gqtags .add{margin-left:auto;background:var(--ink);border-color:var(--ink);color:#fff;padding:0 16px}
+.gqn{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px 8px 16px;margin-bottom:7px}
+.gqn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:10px 0 0 10px;background:var(--flag)}
+.gqn.dn{opacity:.6}
+.gqn .m{display:flex;align-items:center;gap:6px}.gqn .m small{color:var(--muted);font-size:11.5px}
+.gqn .tg{font:800 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--flag);color:var(--ink);border-radius:999px;padding:1px 8px}
+.gqn p{margin:4px 0 6px;white-space:pre-wrap;font-size:14.5px;line-height:1.4}
+.gqn .a{display:flex;gap:6px;flex-wrap:wrap}
+.gqn .a button{min-height:30px;padding:0 10px;border-radius:999px;border:0;background:var(--panel2,#efe4c2);color:var(--ink);font-weight:800;font-size:12.5px;cursor:pointer}
+.gqe{color:var(--muted);font-size:13.5px;margin:2px 0}
+.gquick .ah{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;margin-top:6px;border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;padding:0}
+.gquick .ah i{font-style:normal}
+.gquick .mini.del{color:#9a2d24;min-height:32px;padding:0 12px}
+.gqtags .add{flex-basis:100%;margin:2px 0 0;min-height:38px;font-size:14px}
+.gqtags .add{display:flex;align-items:center;justify-content:center;padding:0}
+
+/* guided entry */
+.gcrow{display:flex;gap:6px;margin-top:10px}.gcrow .gcreate{flex:1;margin-top:0;min-width:0}
+.gguide{flex:none;min-height:48px;padding:0 12px;border-radius:14px;border:2px solid var(--teal);background:#e6f4f1;color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer}
+.gguide:hover{background:#d4ede8}
+.gwzd{display:flex;gap:6px;justify-content:center;margin:6px 0 4px}.gwzd i{width:9px;height:9px;border-radius:50%;background:var(--line)}.gwzd i.d{background:var(--teal)}.gwzd i.on{background:var(--orange);transform:scale(1.25)}
+.gwz h4{font:400 22px "Paytone One",sans-serif;color:var(--ink);margin:14px 0 12px;text-align:center}
+.gwzk{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gwzk button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:16px}
+.gwzk button:hover,.gwzk button[aria-pressed=true]{border-color:var(--ink);background:#fff7e6}
+.gwzk .gav.ic.big{width:64px;height:64px;margin:0}
+.gwz input,.gwz textarea{width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;font:inherit;font-size:17px}
+.gwz textarea{min-height:120px;resize:vertical}.gwz input:focus,.gwz textarea:focus{outline:none;border-color:var(--teal)}
+.gwzg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gwzg button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:14.5px;cursor:pointer}
+.gwzg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#gmd label.gwzl{display:block;text-align:center;font-weight:700;color:var(--muted);margin:16px 0 6px;font-size:13.5px}
+.gwzh{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 0}
+.gwzn{display:flex;gap:8px;margin-top:16px}#gmd .gwzn .gbtn{flex:1;width:auto;margin:0}
+.gwzr{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}
+.gwzr b{display:block;font:400 19px "Paytone One",sans-serif}.gwzr small{display:block;font:18px Yellowtail,cursive;color:var(--muted)}
+.gwzr span{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--teal)}.gwzr p{margin:6px 0 0;white-space:pre-wrap;font-size:14px}
+.gcrow{flex-direction:column;gap:6px}.gguide{min-height:40px;width:100%}
+
 @media(prefers-reduced-motion:reduce){#sel .sun{animation:none}.frame,nav.tabs button{transition:none}}
 </style>
 </head>
@@ -324,6 +624,39 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
   <button class="btn go" id="g_go">Let me in</button>
 </form></section>
 
+<section id="gml" class="scr" aria-label="Game Master login">
+  <div class="back" aria-hidden="true"><div class="ticks" id="gmticks"></div><div class="dial" id="gmdial"></div></div>
+  <div class="dept">Department of Dungeons</div>
+  <h1>Behind the badge</h1>
+  <p>Staff only. Spin the dial if you like, then type the GM word.</p>
+  <form id="gmf" autocomplete="off">
+    <input id="gmpw" type="password" aria-label="GM password" placeholder="• • • • •" autocomplete="off">
+    <button class="go">Clock in as Game Master</button>
+    <div class="err" id="gmerr" role="status"></div>
+  </form>
+  <button class="lob" id="gmback">Back to the lobby</button>
+</section>
+
+<section id="gm" class="scr" aria-label="Game Master screen">
+  <header class="ghd">
+    <div class="gl" aria-hidden="true">GM</div>
+    <h2>Behind the Desk<small>Tourism Ministry · Game Master</small></h2>
+    <div class="gpick"><button id="gselb" data-g="pick" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose session"><span></span><i aria-hidden="true">▾</i></button><div class="gpl" id="gpl" role="listbox" aria-label="Sessions"></div></div>
+    <div class="seg" role="group" aria-label="Mode"><button data-g="mode" data-v="prep">Prep</button><button data-g="mode" data-v="play">Play</button></div>
+    <button class="hb" data-g="dice" aria-label="Dice">🎲 Dice</button>
+    <button class="fsb" data-fs aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>
+    <button class="hb o" data-g="out">Clock out</button>
+  </header>
+  <div class="gcols">
+    <aside class="gcol" id="gwho" aria-label="Who's who"></aside>
+    <main class="gcol" id="gmain"></main>
+    <aside class="gcol" id="gstage" aria-label="On stage"></aside>
+  </div>
+  <nav class="gmtabs" role="tablist"><button role="tab" data-g="mob" data-v="who">Who's who</button><button role="tab" data-g="mob" data-v="main">Session</button><button role="tab" data-g="mob" data-v="stage">On stage</button></nav>
+</section>
+<div id="gdice" role="dialog" aria-label="Dice roller"></div>
+<div class="ovl" id="gmd" role="dialog" aria-modal="true" aria-label="Details"><div class="card" id="gmdin"></div></div>
+
 <div class="ovl" id="bsh" role="dialog" aria-modal="true" aria-label="Board entry"><div class="card" id="bshin"></div></div>
 <div class="ovl" id="ovl"><form id="edf" aria-label="Edit character">
   <h3>Edit character</h3>
@@ -390,13 +723,13 @@ const fmtStamp=d=>{const mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SE
 let punchAnims=[],punchDone=null;
 function punchIn(c){
   const now=new Date();
-  $('#tcname').textContent='NAME: '+c.name.toUpperCase();
+  $('#tcard').classList.toggle('gold',!!c.gm);$('#tcname').textContent='NAME: '+c.name.toUpperCase();
   $('#tcstamp').textContent=fmtStamp(now);$('#tcstamp').style.opacity=0;
   $('#who').textContent='';
   setHands(new Date(now.getTime()-60000));
   show('punch');
   $('#cwrap').style.clipPath='';
-  const finish=()=>{if(!punchDone)return;punchDone=null;punchAnims.forEach(a=>a.cancel());punchAnims=[];enterApp(c)};
+  const finish=()=>{if(!punchDone)return;punchDone=null;punchAnims.forEach(a=>a.cancel());punchAnims=[];c.gm?gmEnter():enterApp(c)};
   punchDone=finish;
   if(RM){$('#tcstamp').style.opacity=1;setHands(now);$('#who').textContent=c.name+' · clocked in';setTimeout(finish,900);return}
   requestAnimationFrame(()=>requestAnimationFrame(()=>run(c,now,finish)));
@@ -493,7 +826,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='1.2';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.0';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -505,7 +838,7 @@ function vBoard(){
   const list=all.filter(e=>(!gf||e.group===gf)&&hit(e));
   const groups={};list.forEach(e=>(groups[e.group]??=[]).push(e));
   const card=e=>{const eps=[...new Set(e.facts.map(f=>f.ep))].sort((a,b)=>epOrd(a)-epOrd(b));
-    return `<button class="bcard" data-a="bopen" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}"><div class="t">${esc(e.name)}</div>${e.sub?`<div class="s">${esc(e.sub)}</div>`:''}<div class="b">${esc(e.facts[e.facts.length-1]?.text||'')}</div><div class="m">${e.status?`<span class="pill open">${esc(e.status)}</span>`:''}<span class="pill">${eps.length>1?esc(epOf(eps[0]))+' – '+esc(epOf(eps[eps.length-1])):esc(epOf(eps[0]))}</span>${e.open?`<span class="pill q">${e.open.length} unanswered</span>`:''}</div></button>`};
+    return `<button class="bcard" data-a="bopen" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}"><div class="t">${esc(e.name)}</div>${e.sub?`<div class="s">${esc(e.sub)}</div>`:''}<div class="b">${esc(e.facts[e.facts.length-1]?.text||e.pub||'')}</div><div class="m">${e.status?`<span class="pill open">${esc(e.status)}</span>`:''}${eps.length?`<span class="pill">${eps.length>1?esc(epOf(eps[0]))+' – '+esc(epOf(eps[eps.length-1])):esc(epOf(eps[0]))}</span>`:'<span class="pill">From the GM</span>'}${e.open?`<span class="pill q">${e.open.length} unanswered</span>`:''}</div></button>`};
   return `<p class="bnote">Everything on this board comes from the DM’s recaps in the group chat.</p>
   <div class="bseg" role="group" aria-label="Board sections">${Object.entries(BKINDS).map(([k,n])=>`<button data-a="bk" data-k="${k}" aria-pressed="${S.bk===k}">${n}</button>`).join('')}</div>
   <input class="bq" id="bq" type="search" placeholder="Search ${BKINDS[S.bk].toLowerCase()}…" value="${esc(S.bq)}" aria-label="Search the board" autocomplete="off">
@@ -514,11 +847,11 @@ function vBoard(){
 }
 function bOpen(id){
   const e=BOARD().find(x=>x.id===id);if(!e)return;
-  const facts=[...e.facts].sort((a,b)=>epOrd(a.ep)-epOrd(b.ep));
+  const facts=[...(e.facts||[])].sort((a,b)=>epOrd(a.ep)-epOrd(b.ep));
   $('#bshin').innerHTML=`<div class="hd"><h3>${esc(e.name)}</h3><button class="x" data-a="bclose" aria-label="Close">×</button></div>${e.sub?`<div class="s">${esc(e.sub)}</div>`:''}${e.status?`<span class="pill open">${esc(e.status)}</span>`:''}
-  <h4>What the DM told us</h4><ul class="facts">${facts.map(f=>`<li><p>${esc(f.text)}</p><button class="ep2" data-a="bep" data-id="${esc(f.ep)}" aria-label="Open the ${esc(epOf(f.ep))} recap">${esc(epOf(f.ep))}</button></li>`).join('')}</ul>
+  ${e.pub?`<h4>From the GM</h4><p class="gpub">${esc(e.pub)}</p>`:''}${facts.length?'<h4>What the DM told us</h4>':''}<ul class="facts">${facts.map(f=>`<li><p>${esc(f.text)}</p><button class="ep2" data-a="bep" data-id="${esc(f.ep)}" aria-label="Open the ${esc(epOf(f.ep))} recap">${esc(epOf(f.ep))}</button></li>`).join('')}</ul>
   ${e.open?`<h4>Still unanswered</h4><ul class="qs">${e.open.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
-  <p class="src">Tap an episode to read the DM’s full recap.</p>`;
+  ${facts.length?'<p class="src">Tap an episode to read the DM’s full recap.</p>':''}`;
   $('#bsh').classList.add('on');$('#bshin').scrollTop=0;$('#bsh .x').focus();
 }
 const bClose=()=>$('#bsh').classList.remove('on');
@@ -858,7 +1191,8 @@ function boot(d){
   d=d||{};S.tab=d.tab||'sheet';
   let c=d.char;if(!c){try{c=LS&&LS.getItem('spl.char')}catch(e){}}
   drawGrid();
-  if(c&&ROSTER.some(x=>x.id===c)){S.char=c;show('app');head();render()}
+  let gmOn=false;try{gmOn=LS&&LS.getItem('spl.gm')==='1'}catch(e){}
+  if(gmOn)gmEnter();else if(c&&ROSTER.some(x=>x.id===c)){S.char=c;show('app');head();render()}
   snap();
   // A join link (…/?join=<passcode> or …/#join=<passcode>, e.g. from the QR code) fills in the passcode once, then is wiped from the address bar.
   const jm=location.hash.match(/^#join=(.+)$/)||location.search.match(/[?&]join=([^&]+)/);
@@ -899,6 +1233,420 @@ async function connect(code){
   db.collection('board').onSnapshot(q=>{S.board=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.n??999)-(b.n??999));if(S.tab==='board')rerender()},()=>{S.board=[];if(S.tab==='board')rerender()});
   db.collection('notes').onSnapshot(q=>{q.docs.forEach(d=>S.notes[d.id]=d.data());done();rerender()},()=>{});
 }
+// ---------- GM: secret login + GM screen (TEST version only) ----------
+// Long-press the badge on the select screen -> dial + GM word -> gold card punches in -> GM screen.
+// Test gate only: the word sits in this page and the test db is readable by anyone the artifact is shared with.
+const GM_WORD=null;
+// LIVE site: the word is not in the page. It is turned into a key; the GM's data sits in collections named with that key
+// (parties/<code>/gm_<key>_sessions ...), which only someone who knows the word can find. A marker doc gm_<key>_meta/key proves the word.
+const GLIVE=!window.claude?.use;
+let GKEY='';try{GKEY=(LS&&LS.getItem('spl.gmk'))||''}catch(e){}
+const gN=n=>GLIVE?'gm_'+GKEY+'_'+n.slice(2):n;
+async function gKeyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('southport-gm:'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
+// if a live update ever leaves an older copy of this code running in the same page, only the newest copy acts
+// a live update can leave an older copy of this code running in the page: strip its listeners (fresh copies of the GM elements) and stop its db subscriptions
+if(window.__gmInst)['gm','gmd','gdice','gml'].forEach(id=>{const el=document.getElementById(id);if(el)el.replaceWith(el.cloneNode(true))});
+(window.__gmUnsub||[]).forEach(f=>{try{f()}catch(e){}});window.__gmUnsub=[];
+const GM_ME={};window.__gmInst=GM_ME;const gLive=()=>window.__gmInst===GM_ME;
+// tap diary (test only): the last 40 GM taps and saves on this device go to gmdebug/<device>, so a tap that "does nothing" can be traced afterwards
+let GDEV='';try{GDEV=(LS&&LS.getItem('spl.gmdev'))||('d'+Date.now().toString(36)+Math.floor(Math.random()*1e4));gLSset('spl.gmdev',GDEV)}catch(e){}
+function gLSset(k,v){try{LS&&LS.setItem(k,v)}catch(e){}}
+const GLOG=[];let gLogT=null;
+function gLog(o){if(!gLive())return;GLOG.push(JSON.parse(JSON.stringify({at:new Date().toISOString().slice(11,23),...o})));if(GLOG.length>40)GLOG.shift();
+  clearTimeout(gLogT);gLogT=setTimeout(()=>{if(S.db&&gLive())S.db.doc(gN('gmdebug')+'/'+GDEV).set({ua:navigator.userAgent.slice(0,160),log:GLOG.slice(),_t:Date.now()}).catch(()=>{})},4000)}
+const GPARTY={'p-elara':'elara','p-lilly':'lilly','p-jules':'jules','p-zan':'zan','p-jab':'jab','p-bolo':'bolo'};
+const G={gone:new Set(),xc:{},sessions:null,sel:null,mode:'prep',kind:'person',q:'',open:null,mob:'main',dn:1,hist:[],subbed:false,drag:false,pending:false};
+try{G.sel=LS&&LS.getItem('spl.gms');G.mode=(LS&&LS.getItem('spl.gmm'))||'prep'}catch(e){}
+const gLS=(k,v)=>{try{LS&&(v==null?LS.removeItem(k):LS.setItem(k,v))}catch(e){}};
+// long-press the badge
+{const b=$('.selhd .badge');let t=null;
+ const stop=()=>{clearTimeout(t);t=null;b.classList.remove('press')};
+ b.addEventListener('pointerdown',e=>{stop();b.classList.add('press');t=setTimeout(()=>{t=null;b.classList.remove('press');b.classList.add('flip');try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}setTimeout(()=>{b.classList.remove('flip');gmLogin()},320)},900)});
+ ['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,()=>{if(t)stop()}));
+ b.addEventListener('contextmenu',e=>e.preventDefault());}
+// login: dial + word
+$('#gmticks').innerHTML=Array.from({length:16},(_,i)=>`<i style="transform:rotate(${i*22.5}deg)"></i>`).join('');
+let dialA=0;const dialSet=a=>{dialA=a;$('#gmdial').style.transform=`rotate(${a}deg)`};
+function gmLogin(){$('#gmpw').value='';$('#gmerr').textContent='';dialSet(0);show('gml');setTimeout(()=>$('#gmpw').focus(),400)}
+$('#gmpw').addEventListener('input',e=>{const n=e.target.value.length;dialSet(n*47*(n%2?1:-1))});
+{const d=$('#gmdial');let a0=null;
+ const ang=e=>{const r=d.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ d.addEventListener('pointerdown',e=>{a0=ang(e)-dialA;try{d.setPointerCapture(e.pointerId)}catch(err){}d.style.transition='none'});
+ d.addEventListener('pointermove',e=>{if(a0!=null)dialSet(ang(e)-a0)});
+ ['pointerup','pointercancel'].forEach(k=>d.addEventListener(k,()=>{a0=null;d.style.transition=''}));}
+const GM_NOPE=['Nice try, tourist.','The Ministry thanks you for not peeking.','Wrong word. Security has been notified (not really).'];
+$('#gmf').addEventListener('submit',async e=>{e.preventDefault();const w=$('#gmpw').value.toLowerCase().replace(/[^a-z]/g,'');let ok=false;
+  if(!GLIVE)ok=w===GM_WORD;
+  else if(w&&S.db){try{const k=await gKeyOf(w);GKEY=k;const d=await S.db.doc(gN('gmmeta')+'/key').get();ok=!!d.exists;if(ok)gLS('spl.gmk',k);else GKEY=''}catch(err){ok=false;GKEY=''}}
+  if(!ok){$('#gmerr').textContent=GM_NOPE[Math.floor(Math.random()*GM_NOPE.length)];const f=$('#gmf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');dialSet(dialA+360);return}
+  $('#gmpw').blur();gLS('spl.gm','1');punchIn({id:'gm',name:'Game Master',gm:true})});
+$('#gmback').addEventListener('click',()=>show('sel'));
+// ---------- GM screen ----------
+function gmEnter(){if(GLIVE&&!GKEY){gLS('spl.gm');show('sel');return}show('gm');gmSub();gmRender()}
+const gU=u=>{if(typeof u==='function')window.__gmUnsub.push(u)};
+function gmSub(){if(G.subbed)return;if(!S.db){setTimeout(gmSub,400);return}G.subbed=true;
+  gU(S.db.collection(gN('gmsessions')).onSnapshot(q=>{const loc=new Map((G.sessions||[]).map(x=>[x.id,x])),seen=new Set();
+    const out=q.docs.map(d=>{const v={id:d.id,...d.data()},l=loc.get(d.id);seen.add(d.id);return l&&(l._t||0)>(v._t||0)?l:v});
+    for(const l of loc.values())if(!seen.has(l.id)&&!G.gone.has(l.id)&&Date.now()-(l._t||0)<20000)out.push(l);
+    if(!G.drafted){G.drafted=true;let d=null;try{d=JSON.parse(LS&&LS.getItem('spl.gmdraft')||'null')}catch(e){}
+      if(d&&d.id){const k=out.findIndex(x=>x.id===d.id);if(k<0||(d._t||0)>(out[k]._t||0)){if(k<0)out.push(d);else out[k]=d;G.dirty=true;G.sel=d.id}}}
+    G.sessions=out.sort((a,b)=>(b.order||0)-(a.order||0));gmRe()},()=>{G.sessions=G.sessions||[];gmRe()}));
+  gU(S.db.collection(gN('gmchars')).onSnapshot(q=>{G.xc={};q.docs.forEach(d=>{const v=d.data();G.xc[v.board||d.id]={id:d.id,...v}});gmRe()},()=>{}));
+  gU(S.db.collection(gN('gmboard')).onSnapshot(q=>{const loc=new Map((G.gb||[]).map(x=>[x.id,x])),seen=new Set();
+    const out=q.docs.map(d=>{const v={id:d.id,...d.data()},l=loc.get(d.id);seen.add(d.id);return l&&(l._t||0)>(v._t||0)?l:v}).filter(x=>!G.gone.has(x.id));
+    for(const l of loc.values())if(!seen.has(l.id)&&!G.gone.has(l.id)&&Date.now()-(l._t||0)<20000)out.push(l);
+    G.gb=out;gmRe()},()=>{G.gb=G.gb||[]}));
+  gU(S.db.collection(gN('gmnotes')).onSnapshot(q=>{const loc=new Map((G.qn||[]).map(x=>[x.id,x])),seen=new Set();
+    const out=q.docs.map(d=>{const v={id:d.id,...d.data()},l=loc.get(d.id);seen.add(d.id);return l&&(l._t||0)>(v._t||0)?l:v}).filter(x=>!G.gone.has(x.id));
+    for(const l of loc.values())if(!seen.has(l.id)&&!G.gone.has(l.id)&&Date.now()-(l._t||0)<20000)out.push(l);G.qn=out;gmRe()},()=>{G.qn=G.qn||[]}));
+  gU(S.db.collection('board').onSnapshot(()=>setTimeout(gmRe,60),()=>{}));
+  gU(S.db.collection('chars').onSnapshot(()=>setTimeout(gmRe,60),()=>{}));
+}
+function gmRe(){if(!gLive())return;if(!$('#gm').classList.contains('on'))return;const ae=document.activeElement;
+  if(G.drag||G.ptr||($('#gm').contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName))){G.pending=true;return}gmRender()}
+// a redraw that was held back while typing waits until the finger/mouse is lifted, so the button being tapped isn't swapped out mid-click
+$('#gm').addEventListener('focusout',()=>setTimeout(()=>{if(G.pending&&!G.drag&&!G.ptr){G.pending=false;gmRe()}},80));
+$('#gm').addEventListener('pointerdown',()=>{G.ptr=true},true);
+['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>{if(!G.ptr)return;G.ptr=false;setTimeout(()=>{if(G.pending&&!G.drag){G.pending=false;gmRe()}},60)}));
+const gSes=()=>(G.sessions||[]).find(s=>s.id===G.sel)||null;
+// GM's own layer (gmboard): entries the GM made (mine) + GM edits laid over recap entries (over:true, same id); the recap board itself is never changed
+function gPeople(){const ov={},mine=[];(G.gb||[]).forEach(x=>x.over?ov[x.id]=x:mine.push(x));
+  const lay=e=>{const o=ov[e.id],r={...e,rid:GPARTY[e.id]||null};if(!o)return r;
+    Object.assign(r,{name:o.name||r.name,sub:o.sub!=null?o.sub:r.sub,group:o.group||r.group,notes:o.notes||'',edited:['name','sub','group','status'].some(k=>o[k]!=null)});if(e.kind==='case'&&o.status)r.status=o.status;return r};
+  const b=[...BOARD().map(lay),...mine.map(e=>({facts:[],...e,mine:true,n:1e6+(e.n||0)}))];
+  if(!b.some(e=>e.group==='The party'))ROSTER.slice().reverse().forEach(c=>b.unshift({id:'r-'+c.id,kind:'person',group:'The party',name:c.name,sub:'',facts:[],rid:c.id}));
+  return b}
+const gFind=id=>gPeople().find(e=>e.id===id);
+const gChar=e=>e.rid&&ROSTER.find(x=>x.id===e.rid);
+// a character's sheet: the party's own sheets (chars/<id>), or GM-only sheets (gmchars/<id>, e.g. Vic from his Casebook)
+function gSheet(e){const c=gChar(e);
+  const im=u=>`<img src="${esc(u)}" alt="">`;
+  if(c){const sh={...blank(c.id),...(S.chars[c.id]||{})},p=safeUrl(sh.portrait)?portrait(c):'',h=safeUrl(sh.hero);return {sh,pic:p,hero:h?im(h):p}}
+  const x=G.xc[e.id];if(!x)return {sh:null,pic:'',hero:''};const u=safeUrl(x.portrait),hu=safeUrl(x.hero)||u;return {sh:{strikesMax:3,...x},pic:u?im(u):'',hero:hu?im(hu):''}}
+// default icons per kind (alternate icons come later, in an edit mode)
+const GICON={
+ person:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.6 20.2c.8-4.1 3.7-6.3 7.4-6.3s6.6 2.2 7.4 6.3"/></svg>',
+ place:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20h17M5.5 20v-8.2L12 6l6.5 5.8V20"/><path d="M10 20v-4.6h4V20"/><path d="M12 6V3.4l2.6 1.1L12 5.6"/></svg>',
+ clue:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="5.4"/><path d="M14.2 14.2l5.6 5.6"/><path d="M8 8.6a2.6 2.6 0 0 1 2.4-1.5"/></svg>',
+ case:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2V18.6c0 .6.4 1 1 1h15c.6 0 1-.4 1-1V9.4c0-.6-.4-1-1-1h-7.6L10.2 6.2H4.5c-.6 0-1 .4-1 1z"/><path d="M8 13.4h8M8 16.2h5"/></svg>'};
+const gIco=(e,big)=>`<span class="gav ic${big?' big':''}" style="--fl:${BFLAG[e.kind]||'#dfe9e6'}">${GICON[e.kind]||GICON.person}</span>`;
+function gAv(e){const p=gSheet(e).pic;return p?`<span class="gav">${p}</span>`:gIco(e)}
+const GKIND1={case:'case',person:'person',place:'place',clue:'clue'};
+function gWho(){const q=G.q.trim().toLowerCase(),has=!!gSes(),st=new Set(gSes()?.stage||[]);
+  const hit=e=>!q||[e.name,e.sub,e.group,e.notes,...(e.facts||[]).map(f=>f.text)].join(' ').toLowerCase().includes(q);
+  const groups={};gPeople().filter(e=>e.kind===G.kind&&hit(e)).forEach(e=>(groups[e.group]??=[]).push(e));
+  const row=e=>`<div class="gwho" data-g="who" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}" role="button" tabindex="0">${gAv(e)}<span class="t"><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span>${has?`<button class="gadd" data-g="stage" data-id="${esc(e.id)}" ${st.has(e.id)?'disabled aria-label="On stage"':`aria-label="Bring ${esc(e.name)} on stage"`}>${st.has(e.id)?'✓':'+'}</button>`:''}</div>`;
+  const nx=gExpCount();
+  return `<h3>Who's who<button class="gexp" data-g="exp" title="Make a text note of everything you've added or edited, to send to Kavisha">📤 Export changes${nx?`<i>${nx}</i>`:''}</button></h3>
+  <div class="gkinds" role="group" aria-label="Sections">${Object.entries(BKINDS).map(([k,n])=>`<button data-g="kind" data-v="${k}" aria-pressed="${G.kind===k}">${n}</button>`).join('')}</div>
+  <input class="gq" id="gq" type="search" placeholder="Search ${BKINDS[G.kind].toLowerCase()}…" value="${esc(G.q)}" aria-label="Search who's who" autocomplete="off">
+  <div class="gcrow"><button class="gcreate" data-g="create" data-v="${G.kind}"><span aria-hidden="true">＋</span> Create new ${GKIND1[G.kind]}</button><button class="gguide" data-g="wz" title="Add something step by step">🧭 Guided entry · step by step</button></div>
+  <div id="gwl">${!S.board?'<p class="loading">Loading…</p>':Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="ggrp">${esc(g)}</div>`+l.map(row).join('')).join(''):'<p class="empty" style="margin-top:12px">Nothing matches.</p>'}</div>`}
+function gDet(e,all){const {sh,hero:pic}=gSheet(e),st=sh&&sh.stats||{},sn=[['combat','Combat'],['magic','Magic'],['noncombat','Non-combat']].filter(([k])=>st[k]!=null);
+  const facts=[...(e.facts||[])].sort((a,b)=>epOrd(b.ep)-epOrd(a.ep)),fl=all?facts:facts.slice(0,4);
+  return `<div class="gdet">${pic?`<div class="pic">${pic}</div>`:''}${sh&&sh.tagline?`<div class="tag">${esc(sh.tagline)}</div>`:''}${e.status?`<span class="pill open">${esc(e.status)}</span>`:''}
+  ${sh?`<div class="sh"><span>Strikes <span class="gpips">${Array.from({length:sh.strikesMax||3},(_,i)=>`<i class="${i<(+sh.strikes||0)?'on':''}"></i>`).join('')}</span></span>${sh.karma!=null?`<span>Karma <b>${esc(sh.karma)}</b></span>`:''}${sn.map(([k,n])=>`<span>${n} <b>${esc(st[k])}</b></span>`).join('')}</div>`:''}
+  ${sh&&sh.glance?.length?`<h5>At a glance</h5><ul>${sh.glance.map(g=>`<li><b>${esc(g.k)}:</b> ${esc(g.v)}</li>`).join('')}</ul>`:''}
+  ${sh&&sh.abilities?.length?`<h5>Abilities</h5><ul>${sh.abilities.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+  ${fl.length?`<h5>From the recaps · newest first</h5><ul>${fl.map(f=>`<li>${esc(f.text)}<span class="e">${esc(epOf(f.ep))}</span></li>`).join('')}</ul>${!all&&facts.length>fl.length?`<button class="mini" data-g="det" data-id="${esc(e.id)}" style="margin-top:6px">Show all ${facts.length}</button>`:''}`:''}
+  ${e.notes?`<h5>GM notes</h5><p class="gnote">${esc(e.notes)}</p>`:''}
+  ${e.open?.length?`<h5>Still unanswered</h5><ul>${e.open.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
+  ${all&&sh&&sh.facts?.length?`<h5>On the player's sheet</h5><ul>${sh.facts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}</div>`}
+function gStage(){return gStage0()+gQuick()}
+function gStage0(){const s=gSes();if(!s)return `<h3>On stage</h3><p class="gdrop">Pick or create a session first.</p>`;
+  const l=(s.stage||[]).map(gFind).filter(Boolean);
+  return `<h3>On stage<small>${l.length?l.length+' this session':''}</small></h3>${l.map(e=>`<div class="gchip${G.open===e.id?' open':''}"><div class="h"><button class="o" data-g="tog" data-id="${esc(e.id)}" aria-expanded="${G.open===e.id}">${gAv(e)}<span><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span></button><button class="x" data-g="unstage" data-id="${esc(e.id)}" aria-label="Take ${esc(e.name)} off stage">×</button></div>${G.open===e.id?gDet(e):''}</div>`).join('')}
+  <div class="gdrop">${l.length?'Drag more in here':'Drag people, places or clues here (or tap +) to keep them handy this session. Tap one to see more.'}</div>`}
+function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.length-1)),c=sc[i];
+  const sn=s.notes?`<div class="gsticky s"><b>Session notes</b><p>${esc(s.notes)}</p></div>`:'';
+  if(!c)return `<div class="gempty"><b>No scenes yet</b>Switch to Prep to plan this session.<br><button class="gbtn" data-g="mode" data-v="prep">Go to Prep</button></div>${sn}`;
+  return `<div class="gplay"><div class="gsc">${sc.map((x,j)=>`<button data-g="cur" data-v="${j}" aria-current="${j===i}" class="${j<i?'done':''}">${j+1} · ${esc(x.title||'Scene')}</button>`).join('')}</div>
+  <div class="gscene"><div class="n">SCENE ${i+1} OF ${sc.length}</div><h3>${esc(c.title||'Untitled scene')}</h3>${c.text?`<p class="txt">${esc(c.text)}</p>`:''}
+  ${(c.secrets||[]).some(x=>x.t&&x.t.trim())?`<div class="gsecrets"><span class="lb">SECRETS &amp; REVEALS</span>${c.secrets.map((x,k)=>x.t&&x.t.trim()?`<div class="gs1"><i class="no">${k+1}</i><span>${esc(x.t.trim())}</span></div>`:'').join('')}</div>`:''}
+  ${c.notes?`<div class="gsticky"><b>Notes to self</b><p>${esc(c.notes)}</p></div>`:''}</div>
+  <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next scene →</button></div>${sn}</div>`}
+function gPrep(s){const sc=s.scenes||[];
+  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows scene by scene, with each scene's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
+  <label for="gp_name">Session name</label><input id="gp_name" data-p="name" value="${esc(s.name||'')}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">
+  <label for="gp_notes">Session notes <small>· the big picture and reminders for the whole night</small></label><textarea class="k" id="gp_notes" data-p="notes">${esc(s.notes||'')}</textarea>
+  ${sc.map((x,j)=>`<div class="gpsc"><div class="r"><b>Scene ${j+1}</b><button data-g="mv" data-v="${j}" data-d="-1" ${j?'':'disabled'} aria-label="Move scene up">↑</button><button data-g="mv" data-v="${j}" data-d="1" ${j<sc.length-1?'':'disabled'} aria-label="Move scene down">↓</button><button data-g="del" data-v="${j}" aria-label="Delete scene">🗑</button></div>${G.ask==='sc'+j?`<div class="gask" role="alert"><span>Delete scene ${j+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}
+  <label>Title</label><input data-s="${j}" data-k="title" value="${esc(x.title||'')}" placeholder="e.g. The Tiger Lilly backroom" autocomplete="off">
+  <label>What happens <small>· setup, read-aloud, hooks</small></label><textarea data-s="${j}" data-k="text">${esc(x.text||'')}</textarea>
+  <label>Secrets &amp; reveals <small>· write as much as you like in each</small></label>
+  ${(x.secrets?.length?x.secrets:[{t:''}]).map((y,k)=>`<div class="gsec"><span class="no">${k+1}</span><textarea class="sec" data-s="${j}" data-k="sec" data-i="${k}" aria-label="Scene ${j+1}, secret ${k+1}" placeholder="Secret ${k+1}…">${esc(y.t||'')}</textarea>${x.secrets?.length?`<button data-g="delsec" data-v="${j}" data-i="${k}" aria-label="Remove secret ${k+1}">×</button>`:''}</div>${G.ask==='sec'+j+'.'+k?`<div class="gask" role="alert"><span>Remove secret ${k+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, remove</button></div>`:''}`).join('')}
+  <button class="mini addsec" data-g="addsec" data-v="${j}">+ Secret ${(x.secrets?.length||1)+1}</button>
+  <label>Notes to self</label><textarea class="k" data-s="${j}" data-k="notes" style="min-height:90px">${esc(x.notes||'')}</textarea></div>`).join('')}
+  <button class="gbtn" data-g="addsc">+ Add scene</button>
+  <div class="gbar"><span class="gsv${G.dirty?' dirty':''}" id="gsv" role="status">${G.dirty?'Unsaved changes':'All saved ✓'}</span><button class="sv" data-g="savenow">Save</button><button class="dn" data-g="done">Done · go to Play →</button></div></div>`}
+function gmRender(){if(!gLive())return;
+  const ss=G.sessions||[];if(G.sessions&&!ss.some(s=>s.id===G.sel)){G.sel=(ss.find(s=>!s.archived)||ss[0])?.id||null}
+  const cs=gSes();$('#gselb span').textContent=cs?(cs.name||'Untitled session'):'No session yet';$('#gselb').setAttribute('aria-expanded',!!G.pick);$('#gpl').classList.toggle('on',!!G.pick);
+  const act=ss.filter(s=>!s.archived),arc=ss.filter(s=>s.archived),cnt=s=>`${(s.scenes||[]).length} scene${(s.scenes||[]).length===1?'':'s'}${(s.stage||[]).length?' · '+s.stage.length+' on stage':''}`;
+  $('#gpl').innerHTML=`<div class="h"><span>Your sessions</span>${act.length>1?`<button class="rb${G.reord?' on':''}" data-g="reord">${G.reord?'Done':'⇅ Reorder'}</button>`:''}</div>`
+   +(act.length?act.map((s,i)=>`<div class="row"><button role="option" data-g="sess" data-id="${esc(s.id)}" aria-selected="${s.id===G.sel}"><b>${esc(s.name||'Untitled session')}</b><small>${cnt(s)}</small></button>${G.reord?`<span class="mv"><button data-g="smv" data-id="${esc(s.id)}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-g="smv" data-id="${esc(s.id)}" data-d="1" ${i<act.length-1?'':'disabled'} aria-label="Move down">↓</button></span>`:''}</div>`).join(''):'<p class="em">No sessions yet.</p>')
+   +`<button class="nw" data-g="new">+ New session</button>`
+   +(arc.length?`<button class="ah" data-g="arcopen" aria-expanded="${!!G.arcOpen}">🗄 Archive (${arc.length}) <i>${G.arcOpen?'▴':'▾'}</i></button>${G.arcOpen?arc.map(s=>`<div class="row arc"><button role="option" data-g="sess" data-id="${esc(s.id)}" aria-selected="${s.id===G.sel}"><b>${esc(s.name||'Untitled session')}</b><small>${cnt(s)}</small></button><button class="ua" data-g="unarc" data-id="${esc(s.id)}">Unarchive</button></div>`).join(''):''}`:'');
+  document.querySelectorAll('#gm .seg [data-g=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.mode));
+  const s=gSes(),keep=['#gwho','#gmain','#gstage'].map(k=>$(k).scrollTop);
+  $('#gwho').innerHTML=gWho();$('#gstage').innerHTML=gStage();
+  $('#gmain').innerHTML=!G.sessions?'<p class="loading">Opening the desk…</p>':!s?`<div class="gempty"><b>Welcome behind the desk</b>Create a session, plan its scenes in Prep, then run it in Play.<br><button class="gbtn" data-g="new">Create a session</button></div>`:G.mode==='prep'?gPrep(s):gPlay(s);
+  ['#gwho','#gmain','#gstage'].forEach((k,i)=>{$(k).scrollTop=keep[i]});
+  [['who','#gwho'],['main','#gmain'],['stage','#gstage']].forEach(([k,id])=>$(id).classList.toggle('mon',G.mob===k));
+  document.querySelectorAll('#gm .gmtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G.mob));
+}
+function gBar(){const w=$('#gsv');if(!w)return;w.textContent=G.dirty?'Unsaved changes':'All saved ✓';w.classList.toggle('dirty',!!G.dirty)}
+function gDraft(s){if(!gLive())return;s._t=Date.now();G.dirty=true;gLS('spl.gmdraft',JSON.stringify(s));gBar()}
+async function gSave(s){if(!gLive())return;G.dirty=false;s._t=Date.now();gLog({a:'save',id:s.id});gLS('spl.gmdraft');const {id,...doc}=s;gBar();if(!S.db)return;
+  try{await S.db.doc(gN('gmsessions')+'/'+id).set(doc);gBar()}catch(e){const w=$('#gsv');if(w)w.textContent='Could not save: '+(e.message||e)}}
+const gScene=()=>({id:'sc'+Date.now().toString(36)+Math.floor(Math.random()*999),title:'',text:'',secrets:[],notes:''});
+function gNew(){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:'',order:Date.now(),scenes:[gScene()],notes:'',stage:[],cur:0};
+  G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');gSave(s);gmRender();setTimeout(()=>$('#gp_name')?.focus(),50)}
+function gStageAdd(id){const s=gSes();if(!s||!id)return;s.stage=[...(s.stage||[])];if(!s.stage.includes(id))s.stage.push(id);gSave(s);gmRender()}
+function gOpen(id){const e=gFind(id);if(!e)return;const s=gSes(),on=s&&(s.stage||[]).includes(id);
+  $('#gmdin').innerHTML=`<div class="hd">${gSheet(e).hero?'':gIco(e,1)}<h3>${esc(e.name)}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${e.sub?`<div class="tag" style="font:20px Yellowtail,cursive;color:var(--muted);margin:2px 0 8px">${esc(e.sub)}</div>`:''}${gDet(e,true)}${s?`<button class="gbtn" data-g="stage" data-id="${esc(e.id)}" ${on?'disabled':''}>${on?'On stage ✓':'Bring on stage'}</button>`:''}
+  ${e.id.startsWith('r-')?'':`<div class="gmine"><button class="mini" data-g="gedit" data-id="${esc(e.id)}">✎ Edit</button>${e.mine?`<button class="mini del" data-g="gdel" data-id="${esc(e.id)}">🗑 Delete</button>`:e.edited?`<button class="mini del" data-g="gdel" data-id="${esc(e.id)}">↺ Undo my edits</button>`:''}</div>${gCanShare(e)?`<button class="gbtn gshare" data-g="gshare" data-id="${esc(e.id)}">📣 Share with players</button>`:''}${e.gm?'<p class="gedtip">📣 Shared with players by you</p>':''}${e.edited&&gCanShare(e)?'<p class="gedtip">Edited by you · players still see the old version until you share</p>':''}${G.ask==='sh'+e.id?`<div class="gask gshask" role="alert"><span>Show this on every player's Board? Name, short line, group${e.kind==='case'?', status':''} and the text below go to the players. Your GM notes stay private.</span><label for="gpub">What the players learn <small>· optional</small></label><textarea id="gpub" placeholder="e.g. A gruff harbourmaster who seems to know everyone on the docks.">${esc(e.pub||'')}</textarea><button data-g="gno" data-id="${esc(e.id)}">No, not yet</button><button class="y" data-g="gshyes" data-id="${esc(e.id)}">Yes, share</button></div>`:''}${G.ask==='gb'+e.id?`<div class="gask" role="alert"><span>${e.mine?`Delete ${esc(e.name)} for good?`:`Undo your edits to ${esc(e.name)}? Your GM notes on it go too.`}</span><button data-g="gno" data-id="${esc(e.id)}">No, keep it</button><button class="y" data-g="gyes" data-id="${esc(e.id)}">${e.mine?'Yes, delete':'Yes, undo'}</button></div>`:''}`}`;
+  $('#gmd').classList.add('on');$('#gmdin').scrollTop=0;$('#gmd .x').focus()}
+// shareable = the GM made it, or has edits the players don't have yet
+function gCanShare(e){if(e.mine)return true;const o=(G.gb||[]).find(x=>x.id===e.id&&x.over),b=BOARD().find(x=>x.id===e.id);if(!o||!b)return false;
+  return ['name','sub','group'].some(k=>o[k]!=null&&(o[k]||'')!==(b[k]||''))||(e.kind==='case'&&o.status&&o.status!==b.status)}
+function gShare(id){const e=gFind(id);if(!e)return;const b=BOARD().find(x=>x.id===id),pub=($('#gpub')?.value||'').trim();
+  const nmax=Math.max(0,...BOARD().map(x=>+x.n||0));
+  const {id:_i,rid,mine,edited,notes,_t,over,...raw}=b||{};
+  const doc=JSON.parse(JSON.stringify({facts:[],...raw,kind:e.kind,group:e.group,name:e.name,sub:e.sub||'',...(e.kind==='case'?{status:e.status||'open'}:{}),...(pub?{pub}:{}),gm:true,sharedAt:Date.now(),n:b?b.n:nmax+1}));
+  if(!pub)delete doc.pub;
+  S.board=[...BOARD().filter(x=>x.id!==id),{id,...doc}].sort((a,b)=>(a.n??999)-(b.n??999));
+  const left=e.notes?{over:true,kind:e.kind,notes:e.notes,_t:Date.now()}:null;G.gb=(G.gb||[]).filter(x=>x.id!==id);if(left)G.gb.push({id,...left});else{G.gone.add(id);setTimeout(()=>G.gone.delete(id),5000)}
+  gLog({a:'share',id});
+  if(S.db){S.db.doc('board/'+id).set(doc).catch(er=>gLog({a:'sharefail',m:String(er.message||er).slice(0,80)}));
+    if(left)S.db.doc(gN('gmboard')+'/'+id).set(left).catch(()=>{});else S.db.doc(gN('gmboard')+'/'+id).delete().catch(()=>{})}
+  gmRender();gOpen(id);const o=document.createElement('p');o.className='gexpok';o.textContent='Shared ✓ It\'s on the players\' Board now.';$('#gmdin').appendChild(o)}
+// ---------- quick notes: jot during play, tag, turn into an entry later (gmnotes/<id>, saved at once) ----------
+const QTAG={person:'Person',place:'Place',clue:'Clue',case:'Case',other:'Other'};
+function gQuick(){const l=(G.qn||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)),open=l.filter(x=>!x.done),done=l.filter(x=>x.done),tg=G.qtag||'other';
+  const t=x=>new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const row=x=>`<div class="gqn${x.done?' dn':''}" style="--flag:${BFLAG[x.tag]||'#d9cfae'}"><div class="m"><span class="tg">${QTAG[x.tag]||'Other'}</span><small>${esc(t(x))}${x.sname?' · '+esc(x.sname):''}</small></div><p>${esc(x.text)}</p>
+   <div class="a">${x.done?`<button data-g="qundo" data-id="${esc(x.id)}">↩ Back to list</button>`:`${x.tag!=='other'?`<button data-g="qmake" data-id="${esc(x.id)}">＋ Make it a ${QTAG[x.tag].toLowerCase()}</button>`:''}<button data-g="qdone" data-id="${esc(x.id)}">✓ Done</button>`}</div></div>`;
+  return `<div class="gquick"><h3>Quick notes<small>${open.length?open.length+' to sort':''}</small></h3>
+  <textarea id="gqn" placeholder="Jot something down… (Enter to add, Shift+Enter for a new line)" aria-label="Quick note">${esc(G.qd||'')}</textarea>
+  <div class="gqtags" role="group" aria-label="Tag">${Object.entries(QTAG).map(([k,n])=>`<button data-g="qtag" data-v="${k}" aria-pressed="${tg===k}" style="--flag:${BFLAG[k]||'#d9cfae'}">${n}</button>`).join('')}<button class="add" data-g="qadd">Add</button></div>
+  ${open.map(row).join('')||'<p class="gqe">Nothing jotted yet.</p>'}
+  ${done.length?`<button class="ah" data-g="qdopen" aria-expanded="${!!G.qdOpen}">✓ Done (${done.length}) <i>${G.qdOpen?'▴':'▾'}</i></button>${G.qdOpen?done.map(row).join('')+(G.ask==='qclr'?`<div class="gask" role="alert"><span>Delete all ${done.length} done notes for good?</span><button data-g="no">No, keep them</button><button class="y" data-g="qclry">Yes, delete</button></div>`:`<button class="mini del" data-g="qclr" style="margin-top:6px">🗑 Clear done notes</button>`):''}`:''}</div>`}
+function gQSave(x){x._t=Date.now();const {id,...d}=x;if(S.db)S.db.doc(gN('gmnotes')+'/'+id).set(JSON.parse(JSON.stringify(d))).catch(e=>gLog({a:'qfail',m:String(e.message||e).slice(0,80)}))}
+function gQAdd(){const ta=$('#gqn'),text=(ta?ta.value:G.qd||'').trim();if(!text){ta&&ta.focus();return}
+  const s=gSes(),x={id:'q'+Date.now().toString(36)+Math.floor(Math.random()*99),text,tag:G.qtag||'other',at:Date.now(),sess:s?s.id:'',sname:s?(s.name||''):'',done:false};
+  G.qn=[...(G.qn||[]),x];G.qd='';gQSave(x);gLog({a:'qadd',id:x.id});gmRender();setTimeout(()=>$('#gqn')?.focus(),30)}
+// ---------- guided entry: one question at a time ----------
+const WZQ={person:['Who is this?','e.g. Old Nell','Who are they, in one line?','e.g. Bartender at the Rusty Anchor'],
+ place:['What is this place called?','e.g. The Rusty Anchor','What is it, in one line?','e.g. Dockside tavern, smugglers drink here'],
+ clue:['What is the clue or item?','e.g. A burnt ledger page','What is it, in one line?','e.g. Found in Lockwood\'s fireplace'],
+ case:['What is the case called?','e.g. Who is buying the starsteel?','Sum it up in one line','e.g. Someone is buying every scrap in the city']};
+function gWzSteps(w){return ['kind','name','sub','group',...(w.kind==='case'?['status']:[]),'notes','review']}
+function gWz(){const w=G.wz,st=gWzSteps(w),i=Math.min(w.i,st.length-1),k=st[i],q=WZQ[w.kind]||WZQ.person;
+  const dots=`<div class="gwzd" aria-label="Step ${i+1} of ${st.length}">${st.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div>`;
+  const nav=(next,skip)=>`<div class="gwzn">${i?'<button class="gbtn alt" data-g="wzback">← Back</button>':''}${skip?'<button class="gbtn alt" data-g="wznext" data-v="skip">Skip</button>':''}${next?`<button class="gbtn" data-g="wznext">${next}</button>`:''}</div>`;
+  let b='';
+  if(k==='kind')b=`<h4>What are you adding?</h4><div class="gwzk">${Object.keys(GKIND1).filter(x=>x!=='case').concat('case').map(x=>`<button data-g="wzk" data-v="${x}" aria-pressed="${w.kind===x}">${gIco({kind:x},1)}<b>${GKIND1[x][0].toUpperCase()+GKIND1[x].slice(1)}</b></button>`).join('')}</div>`;
+  if(k==='name')b=`<h4>${q[0]}</h4><input id="wzin" value="${esc(w.name||'')}" placeholder="${esc(q[1])}" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p>${nav('Next →')}`;
+  if(k==='sub')b=`<h4>${q[2]}</h4><input id="wzin" value="${esc(w.sub||'')}" placeholder="${esc(q[3])}" autocomplete="off"><p class="gwzh">Optional.</p>${nav('Next →',1)}`;
+  if(k==='group'){const gs=[...new Set(gPeople().filter(e=>e.kind===w.kind).map(e=>e.group).filter(Boolean))];
+    b=`<h4>Which group does it belong to?</h4><div class="gwzg">${gs.map(g=>`<button data-g="wzgrp" data-v="${esc(g)}" aria-pressed="${w.group===g}">${esc(g)}</button>`).join('')}</div>
+    <label for="wzin" class="gwzl">…or start a new group</label><input id="wzin" value="${esc(w.ng||'')}" placeholder="New group name" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p>${nav('Next →')}`}
+  if(k==='status')b=`<h4>Is the case still open?</h4><div class="gwzg">${[['open','Still open'],['solved','Solved']].map(([v,n])=>`<button data-g="wzst" data-v="${v}" aria-pressed="${(w.status||'open')===v}">${n}</button>`).join('')}</div>${nav('Next →')}`;
+  if(k==='notes')b=`<h4>Anything only you should know?</h4><textarea id="wzin" placeholder="Secrets, plans, what they really want…">${esc(w.notes||'')}</textarea><p class="gwzh">Private GM notes. Optional.</p>${nav('Next →',1)}`;
+  if(k==='review')b=`<h4>Does this look right?</h4><div class="gwzr">${gIco({kind:w.kind},1)}<div><b>${esc(w.name)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:''}<span>${esc(GKIND1[w.kind])} · ${esc(w.group)}${w.kind==='case'?' · '+esc(w.status||'open'):''}</span>${w.notes?`<p>${esc(w.notes)}</p>`:''}</div></div>
+    <p class="gwzh">Tap Back to change anything.</p>${nav('✓ Add it')}`;
+  $('#gmdin').innerHTML=`<div class="hd"><h3>Guided entry</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${dots}<div class="gwz">${b}</div>`;
+  $('#gmd').classList.add('on');const f=$('#wzin');if(f)setTimeout(()=>{f.focus();if(f.select&&f.tagName==='INPUT')f.setSelectionRange(f.value.length,f.value.length)},40)}
+function gWzNext(skip){const w=G.wz,st=gWzSteps(w),k=st[w.i],f=$('#wzin'),v=f?f.value.trim():'',err=m=>{const e=$('#gferr');if(e)e.textContent=m;f&&f.focus()};
+  if(k==='name'){if(!v)return err('Give it a name first.');w.name=v}
+  if(k==='sub')w.sub=skip?'':v;
+  if(k==='group'){if(v){w.group=v;w.ng=v}else if(!w.group)return err('Tap a group, or type a new one.')}
+  if(k==='notes')w.notes=skip?'':v;
+  if(k==='review'){const d={id:'gm-'+w.kind[0]+Date.now().toString(36)+Math.floor(Math.random()*99),kind:w.kind,name:w.name,group:w.group,sub:w.sub||'',notes:w.notes||'',n:Date.now(),_t:Date.now()};
+    if(w.kind==='case')d.status=w.status||'open';G.gb=[...(G.gb||[]),d];G.kind=w.kind;G.q='';G.wz=null;gLog({a:'wzsave',id:d.id});
+    const {id,...doc}=d;if(S.db)S.db.doc(gN('gmboard')+'/'+id).set(doc).catch(e=>gLog({a:'gbfail',m:String(e.message||e).slice(0,80)}));
+    gmRender();gOpen(d.id);const o=document.createElement('p');o.className='gexpok';o.textContent='Added ✓';$('#gmdin').appendChild(o);return}
+  w.i++;gWz()}
+const gClose=()=>{$('#gmd').classList.remove('on');if(G.ask&&String(G.ask).startsWith('gb'))G.ask=null};
+const GFORM={person:['Who they are','e.g. Harbour master, owes Lilly a favour'],place:['What it is','e.g. Fish market on the east docks'],clue:['What it is','e.g. Burnt page from Lockwood\'s ledger'],case:['One-line summary','e.g. Who is buying up the starsteel?']};
+function gForm(kind,id,pre){const x=id?gFind(id):null;pre=pre||{};kind=x?x.kind:kind;const k1=GKIND1[kind]||'person';
+  const groups=[...new Set(gPeople().filter(e=>e.kind===kind).map(e=>e.group).filter(Boolean))],g0=x?x.group:(groups.find(g=>g!=='The party')||groups[0]||'');
+  $('#gmdin').innerHTML=`<div class="hd">${gIco({kind},1)}<h3>${x?'Edit '+esc(x.name):'New '+k1}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>
+  <form class="gform" id="gform" data-kind="${kind}" data-id="${x?esc(x.id):''}" data-over="${x&&!x.mine?1:''}" data-q="${esc(pre.qid||'')}" autocomplete="off">
+   <label for="gf_name">Name</label><input id="gf_name" value="${esc(x?.name||pre.name||'')}" required>
+   <label for="gf_sub">${GFORM[kind][0]} <small>· optional</small></label><input id="gf_sub" value="${esc(x?.sub||'')}" placeholder="${esc(GFORM[kind][1])}">
+   <label for="gf_grp">Group</label><select id="gf_grp">${groups.map(g=>`<option${g===g0?' selected':''}>${esc(g)}</option>`).join('')}<option value="__new">＋ New group…</option></select>
+   <input id="gf_ng" placeholder="New group name" ${groups.length?'hidden':''} aria-label="New group name">
+   ${kind==='case'?`<label for="gf_st">Status</label><select id="gf_st">${['open','solved'].map(v=>`<option value="${v}"${(x?.status||'open')===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select>`:''}
+   <label for="gf_notes">GM notes <small>· only you see these</small></label><textarea id="gf_notes">${esc(x?.notes||pre.notes||'')}</textarea>
+   <p class="gferr" id="gferr" role="alert"></p>
+   ${x&&!x.mine?'<p class="gedtip">Your changes are kept as a GM layer on top; the recap board itself stays as it is.</p>':''}<button class="gbtn" type="submit">${x?'Save changes':'Create '+k1}</button></form>`;
+  if(!groups.length)$('#gf_grp').value='__new';
+  $('#gmd').classList.add('on');$('#gmdin').scrollTop=0;setTimeout(()=>$('#gf_name')?.focus(),60)}
+function gFormSave(f){const kind=f.dataset.kind,id=f.dataset.id,name=$('#gf_name').value.trim(),gs=$('#gf_grp').value,ng=$('#gf_ng').value.trim();
+  const group=gs==='__new'?ng:gs;
+  if(!name){$('#gferr').textContent='Give it a name first.';$('#gf_name').focus();return}
+  if(!group){$('#gferr').textContent='Pick a group, or type a new group name.';$('#gf_ng').hidden=false;$('#gf_ng').focus();return}
+  const old=id?(G.gb||[]).find(y=>y.id===id):null;G.gone.delete(id);
+  const d={...(old||{}),...(f.dataset.over?{over:true}:{}),id:id||('gm-'+kind[0]+Date.now().toString(36)+Math.floor(Math.random()*99)),kind,name,group,sub:$('#gf_sub').value.trim(),notes:$('#gf_notes').value.trim(),n:old?.n||Date.now(),_t:Date.now()};
+  if(kind==='case')d.status=$('#gf_st').value;
+  G.gb=[...(G.gb||[]).filter(y=>y.id!==d.id),d];G.kind=kind;G.q='';
+  if(f.dataset.q){const qn=(G.qn||[]).find(y=>y.id===f.dataset.q);if(qn){qn.done=true;gQSave(qn)}}gLog({a:'gbsave',id:d.id});
+  const {id:did,mine,edited,...doc}=d;if(S.db)S.db.doc(gN('gmboard')+'/'+did).set(doc).catch(e=>gLog({a:'gbfail',m:String(e.message||e).slice(0,80)}));
+  gmRender();gOpen(d.id);const w=document.querySelector(`#gwl [data-id="${d.id}"]`);if(w)w.scrollIntoView({block:'nearest'})}
+// ---------- export: a plain-text note of the GM's own layer (new entries + edits to recap entries), to WhatsApp to Kavisha ----------
+const GKN={person:'PERSON',place:'PLACE',clue:'CLUE',case:'CASE'};
+let GEXP=0;try{GEXP=+(LS&&LS.getItem('spl.gmexp'))||0}catch(e){}
+const gExpCount=()=>(G.gb||[]).filter(x=>(x._t||0)>GEXP).length;
+const gWhen=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function gExpText(notes){const gb=G.gb||[],mine=gb.filter(x=>!x.over),over=gb.filter(x=>x.over),bd=new Map(BOARD().map(e=>[e.id,e]));
+  const ord=l=>l.slice().sort((a,b)=>(a.kind>b.kind?1:a.kind<b.kind?-1:0)||(a.group||'').localeCompare(b.group||'')||(a.name||'').localeCompare(b.name||''));
+  const tag=x=>(x._t||0)>GEXP?' (CHANGED SINCE LAST EXPORT)':'';
+  const ml=(t)=>String(t).replace(/\n/g,'\n    ');
+  const L=['SOUTHPORT GM EXPORT · v1','Exported: '+gWhen(Date.now()),'From: Behind the Desk (GM screen)','Each item: id = which entry; Last changed + Stamp = which version (same stamp = already sent).',(notes?'GM notes: INCLUDED (may hold secrets)':'GM notes: left out'),
+    `Totals: ${mine.length} new entr${mine.length===1?'y':'ies'}, ${over.length} edited recap entr${over.length===1?'y':'ies'}`,''];
+  L.push(`== NEW ENTRIES (${mine.length}) ==`);
+  if(!mine.length)L.push('(none)');
+  ord(mine).forEach(x=>{L.push(`[${GKN[x.kind]||'ENTRY'}] ${x.name}${tag(x)}`,`  id: ${x.id}`,`  Group: ${x.group||'-'}`);
+    if(x.sub)L.push(`  ${GFORM[x.kind]?GFORM[x.kind][0]:'Short line'}: ${x.sub}`);if(x.kind==='case')L.push(`  Status: ${x.status||'open'}`);
+    if(notes&&x.notes)L.push(`  GM notes: ${ml(x.notes)}`);L.push(`  Last changed: ${gWhen(x._t)}`,`  Stamp: ${x.id}@${(x._t||0).toString(36)}`,'')});
+  L.push('',`== EDITS TO RECAP ENTRIES (${over.length}) ==`);
+  if(!over.length)L.push('(none)');
+  ord(over).forEach(x=>{const o=bd.get(x.id)||{};L.push(`[${GKN[x.kind]||GKN[o.kind]||'ENTRY'}] ${o.name||x.name}${tag(x)}`,`  id: ${x.id}`);
+    const ch=(lab,a,b)=>{if((b||'')!==(a||''))L.push(`  ${lab}: "${a||''}" -> "${b||''}"`)};
+    const n0=L.length;ch('Name',o.name,x.name);ch('Short line',o.sub,x.sub);ch('Group',o.group,x.group);if((x.kind||o.kind)==='case')ch('Status',o.status,x.status||o.status);
+    if(L.length===n0)L.push(notes&&x.notes?'  (only GM notes added)':'  (only GM notes changed; tick Include GM notes to send them)');if(notes&&x.notes)L.push(`  GM notes: ${ml(x.notes)}`);L.push(`  Last changed: ${gWhen(x._t)}`,`  Stamp: ${x.id}@${(x._t||0).toString(36)}`,'')});
+  L.push('','== END ==');return L.join('\n')}
+function gExp(){const inc=!!G.expNotes,t=gExpText(inc),n=(G.gb||[]).length;
+  $('#gmdin').innerHTML=`<div class="hd"><h3>Export changes</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>
+  <p class="gtip" style="margin:6px 0 10px">A tidy text note of everything you've <b>added</b> or <b>edited</b> in Who's who. Copy it (or share it) and WhatsApp it to Kavisha, who can paste it to Claude to fold into the ledger.</p>
+  <label class="gexpck"><input type="checkbox" id="gexn" ${inc?'checked':''}> Include GM notes <small>· leave off if they hold secrets the players shouldn't see</small></label>
+  <textarea class="gexpt" id="gexpt" readonly>${esc(t)}</textarea>
+  <div class="gexpb"><button class="gbtn" data-g="expcopy">📋 Copy text</button>${navigator.share?'<button class="gbtn alt" data-g="expshare">📤 Share…</button>':''}${window.claude?'':'<button class="gbtn alt" data-g="expdl">⬇ Save .txt</button>'}</div>
+  <p class="gexpok" id="gexpok" role="status">${n?'':'Nothing added or edited yet.'}</p>`;
+  $('#gmd').classList.add('on');$('#gmdin').scrollTop=0}
+function gExpDone(msg){GEXP=Date.now();gLSset('spl.gmexp',String(GEXP));const o=$('#gexpok');if(o)o.textContent=msg;const w=document.createElement('div');w.innerHTML=gWho();const h=$('#gwho h3');if(h)h.replaceWith(w.querySelector('h3'))}
+async function gExpAct(a){const t=$('#gexpt')?.value||'';
+  if(a==='expcopy'){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+    if(!ok){const x=$('#gexpt');x.focus();x.select();try{ok=document.execCommand('copy')}catch(e){}}
+    gExpDone(ok?'Copied ✓ Now paste it into WhatsApp.':'Couldn\'t copy automatically: the text is selected, press Ctrl+C (or long-press → Copy).')}
+  if(a==='expshare'){try{await navigator.share({title:'Southport GM export',text:t});gExpDone('Shared ✓')}catch(e){}}
+  if(a==='expdl'){const u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='southport-gm-export-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);gExpDone('Saved ✓')}}
+function gDice(){const h=G.hist;
+  $('#gdice').innerHTML=`<div class="r1"><b>Dice</b><button data-g="dclose" aria-label="Close dice">×</button></div>
+  <div class="cnt">How many <button data-g="dn" data-v="-1" aria-label="Fewer dice">−</button><span>${G.dn}</span><button data-g="dn" data-v="1" aria-label="More dice">+</button></div>
+  <div class="dz">${[4,6,8,10,12,20,100].map(d=>`<button data-g="roll" data-d="${d}">d${d}</button>`).join('')}</div>
+  <div class="res" aria-live="polite"><small id="gdl">${h[0]?esc(h[0].l):'Tap a die'}</small><b id="gdr">${h[0]?h[0].t:'–'}</b></div><div class="hist">${h.slice(1,6).map(x=>`${esc(x.l)}: ${x.t}`).join(' · ')}</div>`}
+function gRoll(d){const n=G.dn,r=Array.from({length:n},()=>1+Math.floor(Math.random()*d)),t=r.reduce((a,b)=>a+b,0),l=`${n}d${d}`+(n>1?` (${r.join('+')})`:'');
+  const fin=()=>{G.hist.unshift({l,t});G.hist=G.hist.slice(0,6);gDice()};if(RM)return fin();
+  let k=0;const el=$('#gdr'),iv=setInterval(()=>{el.textContent=n+Math.floor(Math.random()*(n*d-n+1));if(++k>7){clearInterval(iv);fin()}},45)}
+function gAct(b,ev){if(!gLive())return;const a=b.dataset.g,v=b.dataset.v,s=gSes();
+  // one tap = one action: a second click on the same control within 0.35 s (a doubled touch/mouse click) is ignored
+  const key=[a,v,b.dataset.id,b.dataset.i,b.dataset.d].join('|'),now=Date.now(),dup=key===G.lastK&&now-G.lastT<350;
+  gLog({a,v,id:b.dataset.id,pt:ev&&ev.pointerType||'',dt:ev&&ev.detail,dup:dup||undefined});if(dup)return;G.lastK=key;G.lastT=now;
+  if(G.ask&&!['yes','no','delses','del','delsec','gdel','gno','gyes','gshare','gshyes','qclr','qclry'].includes(a))G.ask=null; // doing anything else drops an unanswered delete question
+  if(a==='mode'){if(G.dirty&&gSes())gSave(gSes());G.ask=null;G.mode=v;gLS('spl.gmm',v);G.mob='main';gmRender();$('#gmain').scrollTop=0}
+  if(a==='dice'){const d=$('#gdice');if(d.classList.toggle('on'))gDice()}
+  if(a==='out'){if(G.dirty&&gSes())gSave(gSes());gLS('spl.gm');if(GLIVE){gLS('spl.gmk');GKEY='';G.subbed=false;(window.__gmUnsub||[]).forEach(f=>{try{f()}catch(e){}});window.__gmUnsub=[];G.sessions=null;G.gb=[];G.qn=[];G.xc={}}$('#gdice').classList.remove('on');gClose();drawGrid();show('sel')}
+  if(a==='mob'){G.mob=v;gmRender()}
+  if(a==='kind'){G.kind=v;G.q='';gmRender()}
+  if(a==='who'){if(Date.now()-(G.dragged||0)<350)return;gOpen(b.dataset.id)}
+  if(a==='stage'){gStageAdd(b.dataset.id);if($('#gmd').classList.contains('on'))gOpen(b.dataset.id)}
+  if(a==='tog'){G.open=G.open===b.dataset.id?null:b.dataset.id;gmRender()}
+  if(a==='unstage'&&s){s.stage=(s.stage||[]).filter(x=>x!==b.dataset.id);if(G.open===b.dataset.id)G.open=null;gSave(s);gmRender()}
+  if(a==='det'){gOpen(b.dataset.id)}
+  if(a==='smv'){if(G.dirty&&gSes())gSave(gSes());const ss=(G.sessions||[]).filter(x=>!x.archived),i=ss.findIndex(x=>x.id===b.dataset.id),k=i+(+b.dataset.d);if(i<0||k<0||k>=ss.length)return;
+    const A=ss[i],B=ss[k];let oa=A.order||0,ob=B.order||0;if(oa===ob)ob=oa-(+b.dataset.d);[A.order,B.order]=[ob,oa];gSave(A);gSave(B);G.sessions.sort((x,y)=>(y.order||0)-(x.order||0));gmRender()}
+  if(a==='reord'){G.reord=!G.reord;gmRender()}
+  if(a==='arcopen'){G.arcOpen=!G.arcOpen;gmRender()}
+  if(a==='unarc'){const x=(G.sessions||[]).find(y=>y.id===b.dataset.id);if(x){if(G.dirty&&gSes()&&gSes()!==x)gSave(gSes());x.archived=false;x.order=Date.now();gSave(x);G.sessions.sort((p,q)=>(q.order||0)-(p.order||0));gmRender()}}
+  if(a==='arc'&&s){s.archived=!s.archived;gSave(s);if(s.archived){const n=(G.sessions||[]).find(y=>!y.archived&&y.id!==s.id);G.sel=n?n.id:s.id;gLS('spl.gms',G.sel);G.arcOpen=true}gmRender()}
+  if(a==='pick'){G.pick=!G.pick;if(!G.pick)G.reord=false;gmRender()}
+  if(a==='sess'){G.pick=false;if(G.dirty&&gSes())gSave(gSes());G.sel=b.dataset.id;G.open=null;G.ask=null;gLS('spl.gms',G.sel);gmRender()}
+  if(a==='new'){G.pick=false;gNew()}
+  if(a==='create'){gForm(v)}
+  if(a==='wz'){G.wz={i:0,kind:null};gWz()}
+  if(a==='wzk'&&G.wz){if(G.wz.kind!==v){G.wz.group=null;G.wz.ng=''}G.wz.kind=v;G.wz.i=1;gWz()}
+  if(a==='wzgrp'&&G.wz){G.wz.group=v;G.wz.ng='';G.wz.i++;gWz()}
+  if(a==='wzst'&&G.wz){G.wz.status=v;G.wz.i++;gWz()}
+  if(a==='wznext'&&G.wz){gWzNext(v==='skip')}
+  if(a==='wzback'&&G.wz){const f=$('#wzin'),k=gWzSteps(G.wz)[G.wz.i];if(f&&k==='name')G.wz.name=f.value.trim();if(f&&k==='sub')G.wz.sub=f.value.trim();if(f&&k==='notes')G.wz.notes=f.value.trim();if(f&&k==='group'&&f.value.trim())G.wz.ng=f.value.trim();G.wz.i=Math.max(0,G.wz.i-1);gWz()}
+  if(a==='qtag'){G.qtag=v;const ta=$('#gqn');if(ta)G.qd=ta.value;gmRender();$('#gqn')?.focus()}
+  if(a==='qadd'){gQAdd()}
+  if(a==='no'&&G.ask==='qclr'){G.ask=null;gmRender();return}
+  if(a==='qdone'||a==='qundo'){const x=(G.qn||[]).find(y=>y.id===b.dataset.id);if(x){x.done=a==='qdone';gQSave(x);gmRender()}}
+  if(a==='qdopen'){G.qdOpen=!G.qdOpen;gmRender()}
+  if(a==='qclr'){G.ask='qclr';gmRender()}
+  if(a==='qclry'){G.ask=null;(G.qn||[]).filter(x=>x.done).forEach(x=>{G.gone.add(x.id);if(S.db)S.db.doc(gN('gmnotes')+'/'+x.id).delete().catch(()=>{})});G.qn=(G.qn||[]).filter(x=>!x.done);gmRender()}
+  if(a==='qmake'){const x=(G.qn||[]).find(y=>y.id===b.dataset.id);if(x){const l=x.text.split('\n'),nm=l[0].slice(0,70);gForm(x.tag,null,{name:nm,notes:x.text,qid:x.id})}}
+  if(a==='exp'){gExp()}
+  if(['expcopy','expshare','expdl'].includes(a)){gExpAct(a)}
+  if(a==='gedit'){G.ask=null;gForm(null,b.dataset.id)}
+  if(a==='gdel'){G.ask='gb'+b.dataset.id;gOpen(b.dataset.id)}
+  if(a==='gno'){G.ask=null;gOpen(b.dataset.id)}
+  if(a==='gshare'){G.ask='sh'+b.dataset.id;gOpen(b.dataset.id);const t=$('#gpub');if(t){t.scrollIntoView({block:'center'})}}
+  if(a==='gshyes'){G.ask=null;gShare(b.dataset.id)}
+  if(a==='gyes'){const id=b.dataset.id,over=(G.gb||[]).find(y=>y.id===id)?.over;G.ask=null;G.gone.add(id);G.gb=(G.gb||[]).filter(y=>y.id!==id);
+    if(S.db)S.db.doc(gN('gmboard')+'/'+id).delete().catch(()=>{});
+    if(over){setTimeout(()=>G.gone.delete(id),5000);gmRender();gOpen(id)}
+    else{(G.sessions||[]).forEach(x=>{if((x.stage||[]).includes(id)){x.stage=x.stage.filter(y=>y!==id);gSave(x)}});gClose();gmRender()}}
+  if(!s)return;
+  if(a==='savenow')gSave(s);
+  if(a==='done'){gSave(s);G.mode='play';gLS('spl.gmm','play');G.mob='main';gmRender();$('#gmain').scrollTop=0}
+  if(a==='cur'){s.cur=Math.max(0,Math.min(+v,(s.scenes||[]).length-1));gSave(s);gmRender();$('#gmain').scrollTop=0}
+  if(a==='addsc'){s.scenes=[...(s.scenes||[]),gScene()];gDraft(s);gmRender();const l=document.querySelectorAll('#gmain .gpsc');l[l.length-1]?.scrollIntoView({block:'center'});l[l.length-1]?.querySelector('input')?.focus()}
+  if(a==='rename'){const n=$('#gp_name');if(n){n.scrollIntoView({block:'center'});n.focus();n.select()}}
+  if(a==='addsec'){const x=s.scenes[+v];if(!x)return;x.secrets=x.secrets||[];if(!x.secrets.length)x.secrets.push({t:'',shown:false});x.secrets.push({t:'',shown:false});gDraft(s);gmRender();
+    const l=document.querySelectorAll(`#gmain textarea[data-s="${+v}"][data-k=sec]`);l[l.length-1]?.focus()}
+  if(a==='delsec'){const x=s.scenes[+v],i=+b.dataset.i;if(!x||!x.secrets)return;
+    if((x.secrets[i]?.t||'').trim()){G.ask='sec'+v+'.'+i;gmRender();return}x.secrets.splice(i,1);gDraft(s);gmRender()}
+  if(a==='no'){G.ask=null;gmRender()}
+  if(a==='yes'){const q=G.ask||'';G.ask=null;let m;
+    if(q==='ses'){G.gone.add(s.id);G.dirty=false;gLS('spl.gmdraft');G.sessions=G.sessions.filter(x=>x.id!==s.id);G.sel=G.sessions[0]?.id||null;gLS('spl.gms',G.sel);S.db.doc(gN('gmsessions')+'/'+s.id).delete().catch(()=>{})}
+    else if(m=q.match(/^sc(\d+)$/)){s.scenes.splice(+m[1],1);s.cur=Math.min(+s.cur||0,Math.max(0,s.scenes.length-1));gDraft(s)}
+    else if(m=q.match(/^sec(\d+)\.(\d+)$/)){const x=s.scenes[+m[1]];if(x&&x.secrets)x.secrets.splice(+m[2],1);gDraft(s)}
+    gmRender()}
+  if(a==='mv'){const i=+v,j=i+(+b.dataset.d),sc=s.scenes;if(j<0||j>=sc.length)return;[sc[i],sc[j]]=[sc[j],sc[i]];gDraft(s);gmRender()}
+  if(a==='del'){G.ask='sc'+v;gmRender()}
+  if(a==='delses'){G.ask='ses';gmRender()}
+}
+// each tap is handled once, even if the page ends up with this listener twice (e.g. after a live update)
+$('#gm').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;const b=e.target.closest('[data-g]');if(b&&!b.disabled)gAct(b,e)});
+$('#gm').addEventListener('keydown',e=>{if(e.target.id==='gqn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(gLive())gQAdd();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gwho')){e.preventDefault();gOpen(e.target.dataset.id)}});
+$('#gmd').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;if(e.target.id==='gmd')return gClose();const b=e.target.closest('[data-g]');if(!b||b.disabled)return;if(b.dataset.g==='mclose')gClose();else gAct(b,e)});
+$('#gdice').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+  if(a==='dclose')$('#gdice').classList.remove('on');if(a==='dn'){G.dn=Math.max(1,Math.min(10,G.dn+(+b.dataset.v)));gDice()}if(a==='roll')gRoll(+b.dataset.d)});
+$('#gmd').addEventListener('keydown',e=>{if(!gLive()||!G.wz||e.target.id!=='wzin'||e.key!=='Enter'||e.isComposing)return;if(e.target.tagName==='TEXTAREA'&&e.shiftKey)return;if(e.target.tagName==='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();gWzNext(false)});
+$('#gmd').addEventListener('submit',e=>{if(!gLive())return;e.preventDefault();if(e.target.id==='gform')gFormSave(e.target)});
+$('#gmd').addEventListener('change',e=>{if(!gLive())return;if(e.target.id==='gexn'){G.expNotes=e.target.checked;$('#gexpt').value=gExpText(G.expNotes);return}if(e.target.id==='gf_grp'){const n=$('#gf_ng');n.hidden=e.target.value!=='__new';if(!n.hidden)n.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){gClose();if(G.pick){G.pick=false;gmRe()}$('#gdice').classList.remove('on')}});
+document.addEventListener('click',e=>{if(G.pick&&e.target.isConnected&&!e.target.closest('.gpick')){G.pick=false;G.reord=false;$('#gpl').classList.remove('on');$('#gselb').setAttribute('aria-expanded','false')}});
+// prep fields save as you type
+{
+ $('#gm').addEventListener('input',e=>{if(!gLive())return;const t=e.target;
+  if(G.ask){G.ask=null;document.querySelectorAll('#gm .gask').forEach(x=>x.remove())}
+  if(t.id==='gqn'){G.qd=t.value;return}
+  if(t.id==='gq'){G.q=t.value;const w=document.createElement('div');w.innerHTML=gWho();$('#gwl').replaceWith(w.querySelector('#gwl'));return}
+  const s=gSes();if(!s)return;
+  if(t.dataset.p){s[t.dataset.p]=t.value;if(t.dataset.p==='name'){const hb=$('#gmain .gsact b');if(hb)hb.textContent=t.value||'Untitled session';const o=$('#gselb span');if(o)o.textContent=t.value||'Untitled session'}}
+  else if(t.dataset.s!=null){const x=s.scenes[+t.dataset.s];if(!x)return;
+   if(t.dataset.k==='sec'){const i=+t.dataset.i;x.secrets=x.secrets||[];while(x.secrets.length<=i)x.secrets.push({t:'',shown:false});x.secrets[i].t=t.value;
+     const ad=t.closest('.gpsc')?.querySelector('.addsec');if(ad)ad.textContent='+ Secret '+(x.secrets.length+1)}
+   else x[t.dataset.k]=t.value}
+  else return;
+  gDraft(s)});}
+// drag from Who's who onto the stage (mouse: any direction; touch: sideways, so the list still scrolls)
+const gOver=e=>[$('#gstage'),$('#gm .gmtabs [data-v=stage]')].some(el=>{const r=el.getBoundingClientRect();return r.width>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
+{let D=null;
+ $('#gwho').addEventListener('pointerdown',e=>{const w=e.target.closest('.gwho');if(!w||e.target.closest('.gadd')||!gSes()||e.button>0)return;D={id:w.dataset.id,x:e.clientX,y:e.clientY,pid:e.pointerId,on:false}});
+ addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.pid)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
+  if(!D.on){if(Math.hypot(dx,dy)<8)return;if(e.pointerType!=='mouse'&&Math.abs(dy)>Math.abs(dx)){D=null;return}
+   D.on=true;G.drag=true;const g=document.createElement('div');g.className='gghost';g.textContent=gFind(D.id)?.name||'';document.body.appendChild(g);D.g=g}
+  D.g.style.left=e.clientX+'px';D.g.style.top=e.clientY+'px';const o=gOver(e);$('#gstage').classList.toggle('hot',o);$('#gm .gmtabs [data-v=stage]').style.outline=o?'3px dashed #e8804f':'';e.preventDefault()},{passive:false});
+ const end=e=>{if(!D||e.pointerId!==D.pid)return;const d=D;D=null;if(!d.on)return;d.g.remove();G.drag=false;G.dragged=Date.now();$('#gstage').classList.remove('hot');$('#gm .gmtabs [data-v=stage]').style.outline='';
+  if(e.type==='pointerup'&&gOver(e))gStageAdd(d.id);else if(G.pending){G.pending=false;gmRe()}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);}
+
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
