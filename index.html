@@ -557,6 +557,16 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .gswr{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}.gswr>b{font:400 20px "Paytone One",sans-serif}.gswr p{margin:6px 0;white-space:pre-wrap}.gswr .gcast{margin:8px 0}.gswr ol{margin:6px 0;padding-left:20px}.gswr .nt{font-style:italic;color:var(--muted)}
 .gwz .gwzn{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 12px;margin-bottom:-8px;box-shadow:0 -8px 12px -8px rgba(38,54,74,.18)}
 
+.gsetb{font-size:18px;min-width:44px;justify-content:center}
+.gsetrow{display:flex;gap:14px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.gsetrow>div:first-child{flex:1}.gsetrow b{display:block;font-size:16px}.gsetrow small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.35}
+.gsetrow .seg{display:flex;background:var(--ink);border-radius:999px;padding:3px;flex:none}
+.gsetrow .seg button{min-height:36px;padding:0 16px;border-radius:999px;border:0;background:none;color:#fff;font-weight:800;cursor:pointer}
+.gsetrow .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.gnewact{background:var(--teal)!important;color:#fff!important}
+@media(max-width:899px){.gsact b{flex-basis:100%}}
+@media(max-width:480px){#gm .ghd{gap:6px}#gm .hb,#gm .seg button{padding:0 9px;font-size:13px}#gm .hb.gsetb{padding:0 8px;min-width:36px}}
+
 @media(prefers-reduced-motion:reduce){#sel .sun{animation:none}.frame,nav.tabs button{transition:none}}
 </style>
 </head>
@@ -679,7 +689,7 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
     <h2>Behind the Desk<small>Tourism Ministry · Game Master</small></h2>
     <div class="gpick"><button id="gselb" data-g="pick" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose session"><span></span><i aria-hidden="true">▾</i></button><div class="gpl" id="gpl" role="listbox" aria-label="Sessions"></div></div>
     <div class="seg" role="group" aria-label="Mode"><button data-g="mode" data-v="prep">Prep</button><button data-g="mode" data-v="play">Play</button></div>
-    <button class="hb" data-g="dice" aria-label="Dice">🎲 Dice</button>
+    <button class="hb" data-g="dice" aria-label="Dice">🎲 Dice</button><button class="hb gsetb" data-g="set" aria-label="Settings" title="Settings">⚙</button>
     <button class="fsb" data-fs aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>
     <button class="hb o" data-g="out">Clock out</button>
   </header>
@@ -862,7 +872,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.2';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.3';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1291,6 +1301,8 @@ const GLOG=[];let gLogT=null;
 function gLog(o){if(!gLive())return;GLOG.push(JSON.parse(JSON.stringify({at:new Date().toISOString().slice(11,23),...o})));if(GLOG.length>40)GLOG.shift();
   clearTimeout(gLogT);gLogT=setTimeout(()=>{if(S.db&&gLive())S.db.doc(gN('gmdebug')+'/'+GDEV).set({ua:navigator.userAgent.slice(0,160),log:GLOG.slice(),_t:Date.now()}).catch(()=>{})},4000)}
 const GPARTY={'p-elara':'elara','p-lilly':'lilly','p-jules':'jules','p-zan':'zan','p-jab':'jab','p-bolo':'bolo'};
+// guided creation is the default; Settings can turn it off (per device)
+let GGUIDE=true;try{GGUIDE=(LS&&LS.getItem('spl.gmguide'))!=='0'}catch(e){}
 const G={gone:new Set(),xc:{},sessions:null,sel:null,mode:'prep',kind:'person',q:'',open:null,mob:'main',dn:1,hist:[],subbed:false,drag:false,pending:false};
 try{G.sel=LS&&LS.getItem('spl.gms');G.mode=(LS&&LS.getItem('spl.gmm'))||'prep'}catch(e){}
 const gLS=(k,v)=>{try{LS&&(v==null?LS.removeItem(k):LS.setItem(k,v))}catch(e){}};
@@ -1376,7 +1388,7 @@ function gWho(){const q=G.q.trim().toLowerCase(),has=!!gSes(),st=new Set(gSes()?
   return `<h3>Who's who<button class="gexp" data-g="exp" title="Make a text note of everything you've added or edited, to send to Kavisha">📤 Export changes${nx?`<i>${nx}</i>`:''}</button></h3>
   <div class="gkinds" role="group" aria-label="Sections">${Object.entries(BKINDS).map(([k,n])=>`<button data-g="kind" data-v="${k}" aria-pressed="${G.kind===k}">${n}</button>`).join('')}</div>
   <input class="gq" id="gq" type="search" placeholder="Search ${BKINDS[G.kind].toLowerCase()}…" value="${esc(G.q)}" aria-label="Search who's who" autocomplete="off">
-  <div class="gcrow"><button class="gcreate" data-g="create" data-v="${G.kind}"><span aria-hidden="true">＋</span> Create new ${GKIND1[G.kind]}</button><button class="gguide" data-g="wz" title="Add something step by step">🧭 Guided entry · step by step</button></div>
+  <div class="gcrow"><button class="gcreate" data-g="create" data-v="${G.kind}"><span aria-hidden="true">＋</span> Create new ${GKIND1[G.kind]}</button></div>
   <div id="gwl">${!S.board?'<p class="loading">Loading…</p>':Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="ggrp">${esc(g)}</div>`+l.map(row).join('')).join(''):'<p class="empty" style="margin-top:12px">Nothing matches.</p>'}</div>`}
 function gDet(e,all){const {sh,hero:pic}=gSheet(e),st=sh&&sh.stats||{},sn=[['combat','Combat'],['magic','Magic'],['noncombat','Non-combat']].filter(([k])=>st[k]!=null);
   const facts=[...(e.facts||[])].sort((a,b)=>epOrd(b.ep)-epOrd(a.ep)),fl=all?facts:facts.slice(0,4);
@@ -1404,7 +1416,7 @@ function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.lengt
   ${c.notes?`<div class="gsticky"><b>Notes to self</b><p>${esc(c.notes)}</p></div>`:''}</div>
   <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next act →</button></div>${sn}${gQuick(1)}</div>`}
 function gPrep(s){const sc=s.scenes||[];
-  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows act by act, with each act's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
+  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini gnewact" data-g="addact">＋ New act</button><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows act by act, with each act's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
   <label for="gp_name">Session name</label><input id="gp_name" data-p="name" value="${esc(s.name||'')}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">
   <label for="gp_notes">Session notes <small>· the big picture and reminders for the whole night</small></label><textarea class="k" id="gp_notes" data-p="notes">${esc(s.notes||'')}</textarea>
   ${sc.map((x,j)=>`<div class="gpsc"><div class="r"><b>Act ${j+1}</b><button data-g="mv" data-v="${j}" data-d="-1" ${j?'':'disabled'} aria-label="Move act up">↑</button><button data-g="mv" data-v="${j}" data-d="1" ${j<sc.length-1?'':'disabled'} aria-label="Move act down">↓</button><button data-g="del" data-v="${j}" aria-label="Delete act">🗑</button></div>${G.ask==='sc'+j?`<div class="gask" role="alert"><span>Delete act ${j+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}
@@ -1415,7 +1427,7 @@ function gPrep(s){const sc=s.scenes||[];
   ${(x.secrets?.length?x.secrets:[{t:''}]).map((y,k)=>`<div class="gsec"><span class="no">${k+1}</span><textarea class="sec" data-s="${j}" data-k="sec" data-i="${k}" aria-label="Act ${j+1}, secret ${k+1}" placeholder="Secret ${k+1}…">${esc(y.t||'')}</textarea>${x.secrets?.length?`<button data-g="delsec" data-v="${j}" data-i="${k}" aria-label="Remove secret ${k+1}">×</button>`:''}</div>${G.ask==='sec'+j+'.'+k?`<div class="gask" role="alert"><span>Remove secret ${k+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, remove</button></div>`:''}`).join('')}
   <button class="mini addsec" data-g="addsec" data-v="${j}">+ Secret ${(x.secrets?.length||1)+1}</button>
   <label>Notes to self</label><textarea class="k" data-s="${j}" data-k="notes" style="min-height:90px">${esc(x.notes||'')}</textarea></div>`).join('')}
-  <div class="gscadd"><button class="gbtn" data-g="addsc">+ Add act</button><button class="gbtn gguide" data-g="sw">🧭 Guided act · step by step</button></div>
+  <div class="gscadd"><button class="gbtn" data-g="addact">+ Add act</button></div>
   <div class="gbar"><span class="gsv${G.dirty?' dirty':''}" id="gsv" role="status">${G.dirty?'Unsaved changes':'All saved ✓'}</span><button class="sv" data-g="savenow">Save</button><button class="dn" data-g="done">Done · go to Play →</button></div></div>`}
 function gmRender(){if(!gLive())return;
   const ss=G.sessions||[];if(G.sessions&&!ss.some(s=>s.id===G.sel)){G.sel=(ss.find(s=>!s.archived)||ss[0])?.id||null}
@@ -1438,8 +1450,8 @@ function gDraft(s){if(!gLive())return;s._t=Date.now();G.dirty=true;gLS('spl.gmdr
 async function gSave(s){if(!gLive())return;G.dirty=false;s._t=Date.now();gLog({a:'save',id:s.id});gLS('spl.gmdraft');const {id,...doc}=s;gBar();if(!S.db)return;
   try{await S.db.doc(gN('gmsessions')+'/'+id).set(doc);gBar()}catch(e){const w=$('#gsv');if(w)w.textContent='Could not save: '+(e.message||e)}}
 const gScene=()=>({id:'sc'+Date.now().toString(36)+Math.floor(Math.random()*999),title:'',text:'',secrets:[],notes:''});
-function gNew(){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:'',order:Date.now(),scenes:[gScene()],notes:'',stage:[],cur:0};
-  G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');gSave(s);gmRender();setTimeout(()=>$('#gp_name')?.focus(),50)}
+function gNew(o){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:o?.name||'',order:Date.now(),scenes:o?.scenes||[gScene()],notes:'',stage:[],cur:0};
+  G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');gSave(s);gmRender();if(!o)setTimeout(()=>$('#gp_name')?.focus(),50)}
 function gStageAdd(id){const s=gSes();if(!s||!id)return;s.stage=[...(s.stage||[])];if(!s.stage.includes(id))s.stage.push(id);gSave(s);gmRender()}
 function gOpen(id){const e=gFind(id);if(!e)return;const s=gSes(),on=s&&(s.stage||[]).includes(id);
   $('#gmdin').innerHTML=`<div class="hd">${gSheet(e).hero?'':gIco(e,1)}<h3>${esc(e.name)}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${e.sub?`<div class="tag" style="font:20px Yellowtail,cursive;color:var(--muted);margin:2px 0 8px">${esc(e.sub)}</div>`:''}${gDet(e,true)}${s?`<button class="gbtn" data-g="stage" data-id="${esc(e.id)}" ${on?'disabled':''}>${on?'On stage ✓':'Bring on stage'}</button>`:''}
@@ -1510,7 +1522,7 @@ function gWzNext(skip){const w=G.wz,st=gWzSteps(w),k=st[w.i],f=$('#wzin'),v=f?f.
 function gCastRow(c,s){const l=(c.cast||[]).map(gFind).filter(Boolean);if(!l.length)return '';const st=new Set(s.stage||[]),miss=l.filter(e=>!st.has(e.id)).length;
   return `<div class="gcastp"><span class="lb">IN THIS ACT</span><div class="gcast">${l.map(e=>`<button class="gcc" data-g="det" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b></button>`).join('')}</div>${miss?`<button class="mini" data-g="castst">＋ Put ${miss===l.length?'them all':'the rest'} on stage</button>`:''}</div>`}
 const SWSTEPS=['title','text','people','things','secrets','notes','review'];
-function gSwSteps(w){return w.only?['people','things']:SWSTEPS}
+function gSwSteps(w){return w.only?['people','things']:w.ses?['sname',...SWSTEPS]:SWSTEPS}
 function gSwPick(kinds,w){const sel=new Set(w.cast),q=(w.q||'').toLowerCase();const groups={};
   gPeople().filter(e=>kinds.includes(e.kind)).forEach(e=>{const g=kinds.length>1?BKINDS[e.kind]+' · '+e.group:e.group;(groups[g]??=[]).push(e)});
   return `<input class="gswq" id="gswq" type="search" placeholder="Search…" value="${esc(w.q||'')}" autocomplete="off" aria-label="Search">
@@ -1520,7 +1532,8 @@ function gSw(keep){const w=G.sw,st=gSwSteps(w),i=Math.min(w.i,st.length-1),k=st[
   const nc=w.cast.length,last=i===st.length-1;
   const nav=(next,skip)=>`<div class="gwzn">${i?'<button class="gbtn alt" data-g="swback">← Back</button>':''}${skip?'<button class="gbtn alt" data-g="swnext" data-v="skip">Skip</button>':''}<button class="gbtn" data-g="swnext">${next}</button></div>`;
   let b='';
-  if(k==='title')b=`<h4>What's this act called?</h4><input id="wzin" value="${esc(w.title||'')}" placeholder="e.g. Breakfast at the Tiger Lilly" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p>${nav('Next →')}`;
+  if(k==='sname')b=`<h4>What's this session called?</h4><input id="wzin" value="${esc(w.sname||'')}" placeholder="e.g. Season 3 · Episode 1" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p><p class="gwzh">Next you'll plan its first act.</p>${nav('Next →')}`;
+  if(k==='title')b=`<h4>${w.ses?'Act 1: what is it called?':"What's this act called?"}</h4><input id="wzin" value="${esc(w.title||'')}" placeholder="e.g. Breakfast at the Tiger Lilly" autocomplete="off"><p class="gferr" id="gferr" role="alert"></p>${nav('Next →')}`;
   if(k==='text')b=`<h4>What happens?</h4><textarea id="wzin" placeholder="Setup, read-aloud text, hooks…">${esc(w.text||'')}</textarea><p class="gwzh">Optional.</p>${nav('Next →',1)}`;
   if(k==='people')b=`<h4>Who's in this act?</h4><p class="gwzh" style="margin:-4px 0 10px">Tap to pick as many as you like${nc?` · <b>${nc} picked</b>`:''}.</p>${gSwPick(['person'],w)}${nav(w.only&&false?'Done':'Next →')}`;
   if(k==='things')b=`<h4>Any places, clues or cases?</h4><p class="gwzh" style="margin:-4px 0 10px">Tap to pick${nc?` · <b>${nc} picked in all</b>`:''}.</p>${gSwPick(['place','clue','case'],w)}${nav(w.only?'✓ Done':'Next →')}`;
@@ -1528,18 +1541,24 @@ function gSw(keep){const w=G.sw,st=gSwSteps(w),i=Math.min(w.i,st.length-1),k=st[
     <textarea id="wzsec" placeholder="Secret ${w.secrets.length+1}…"></textarea><button class="mini" data-g="swsecadd" style="margin-top:6px">＋ Add secret ${w.secrets.length+1}</button><p class="gwzh">Optional. Add as many as you like, one at a time.</p>${nav('Next →',!w.secrets.length)}`;
   if(k==='notes')b=`<h4>Notes to self?</h4><textarea id="wzin" placeholder="Reminders for running it…">${esc(w.notes||'')}</textarea><p class="gwzh">Optional.</p>${nav('Next →',1)}`;
   if(k==='review'){const cl=w.cast.map(gFind).filter(Boolean);
-    b=`<h4>Does this look right?</h4><div class="gswr"><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}${cl.length?`<div class="gcast">${cl.map(e=>`<span class="gcc" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b></span>`).join('')}</div>`:''}${w.secrets.length?`<ol>${w.secrets.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${w.notes?`<p class="nt">${esc(w.notes)}</p>`:''}</div><p class="gwzh">Tap Back to change anything.</p>${nav('✓ Add act')}`}
-  $('#gmdin').innerHTML=`<div class="hd"><h3>${w.only?'Who & what is in this act':'Guided act'}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${dots}<div class="gwz">${b}</div>`;
+    b=`<h4>Does this look right?</h4>${w.ses?`<p class="gwzh" style="margin:-4px 0 8px">Session: <b>${esc(w.sname)}</b></p>`:''}<div class="gswr"><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}${cl.length?`<div class="gcast">${cl.map(e=>`<span class="gcc" style="--flag:${BFLAG[e.kind]}">${gAv(e)}<b>${esc(e.name)}</b></span>`).join('')}</div>`:''}${w.secrets.length?`<ol>${w.secrets.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${w.notes?`<p class="nt">${esc(w.notes)}</p>`:''}</div><p class="gwzh">Tap Back to change anything.</p>${nav(w.ses?'✓ Create session':'✓ Add act')}`}
+  $('#gmdin').innerHTML=`<div class="hd"><h3>${w.only?'Who & what is in this act':w.ses?'New session':'Guided act'}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${dots}<div class="gwz">${b}</div>`;
   $('#gmd').classList.add('on');$('#gmdin').scrollTop=sc0;const f=$('#wzin')||(!keep&&$('#wzsec'));if(f&&!keep)setTimeout(()=>f.focus(),40)}
 function gSwKeep(){const w=G.sw;if(!w)return;const k=gSwSteps(w)[w.i],f=$('#wzin');if(f&&['title','text','notes'].includes(k))w[k]=f.value.trim();const sq=$('#wzsec');if(sq&&sq.value.trim()){w.secrets.push(sq.value.trim());sq.value=''}}
-function gSwNext(skip){const w=G.sw,st=gSwSteps(w),k=st[w.i],s=gSes();if(!s)return;
-  if(k==='title'){const v=($('#wzin')?.value||'').trim();if(!v){$('#gferr').textContent='Give the act a name first.';$('#wzin').focus();return}w.title=v}
+function gSwNext(skip){const w=G.sw,st=gSwSteps(w),k=st[w.i];let s=gSes();if(!s&&!w.ses)return;
+  if(k==='sname'){const v=($('#wzin')?.value||'').trim();if(!v){$('#gferr').textContent='Give the session a name first.';$('#wzin').focus();return}w.sname=v}
+  else if(k==='title'){const v=($('#wzin')?.value||'').trim();if(!v){$('#gferr').textContent='Give the act a name first.';$('#wzin').focus();return}w.title=v}
   else if(skip&&['text','notes'].includes(k))w[k]='';else gSwKeep();w.q='';
   if(w.i<st.length-1){w.i++;gSw();return}
   if(w.only){const x=s.scenes[w.sc];if(x){x.cast=w.cast.slice();gDraft(s)}G.sw=null;gClose();gmRender();return}
   const sc={...gScene(),title:w.title,text:w.text||'',secrets:w.secrets.map(t=>({t,shown:false})),notes:w.notes||'',cast:w.cast.slice()};
+  if(w.ses){G.sw=null;gClose();gNew({name:w.sname,scenes:[sc]});gLog({a:'swses'});return}
   s.scenes=[...(s.scenes||[]),sc];G.sw=null;gSave(s);gLog({a:'swsave'});gClose();gmRender();
   const l=document.querySelectorAll('#gmain .gpsc');l[l.length-1]?.scrollIntoView({block:'center'})}
+function gSet(){$('#gmdin').innerHTML=`<div class="hd"><h3>Settings</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>
+  <div class="gsetrow"><div><b>Guided creation</b><small>When on, "Create new", "New session" and "New act" walk you through it one question at a time. When off, you get the quick one-page form.</small></div>
+  <div class="seg" role="group" aria-label="Guided creation"><button data-g="guide" data-v="1" aria-pressed="${GGUIDE}">On</button><button data-g="guide" data-v="0" aria-pressed="${!GGUIDE}">Off</button></div></div>
+  <p class="gwzh" style="text-align:left">Saved on this device.</p>`;$('#gmd').classList.add('on')}
 const gClose=()=>{$('#gmd').classList.remove('on');G.sw=null;if(G.ask&&String(G.ask).startsWith('gb'))G.ask=null};
 const GFORM={person:['Who they are','e.g. Harbour master, owes Lilly a favour'],place:['What it is','e.g. Fish market on the east docks'],clue:['What it is','e.g. Burnt page from Lockwood\'s ledger'],case:['One-line summary','e.g. Who is buying up the starsteel?']};
 function gForm(kind,id,pre){const x=id?gFind(id):null;pre=pre||{};kind=x?x.kind:kind;const k1=GKIND1[kind]||'person';
@@ -1636,8 +1655,11 @@ function gAct(b,ev){if(!gLive())return;const a=b.dataset.g,v=b.dataset.v,s=gSes(
   if(a==='arc'&&s){s.archived=!s.archived;gSave(s);if(s.archived){const n=(G.sessions||[]).find(y=>!y.archived&&y.id!==s.id);G.sel=n?n.id:s.id;gLS('spl.gms',G.sel);G.arcOpen=true}gmRender()}
   if(a==='pick'){G.pick=!G.pick;if(!G.pick)G.reord=false;gmRender()}
   if(a==='sess'){G.pick=false;if(G.dirty&&gSes())gSave(gSes());G.sel=b.dataset.id;G.open=null;G.ask=null;gLS('spl.gms',G.sel);gmRender()}
-  if(a==='new'){G.pick=false;gNew()}
-  if(a==='create'){gForm(v)}
+  if(a==='new'){G.pick=false;if(GGUIDE){if(G.dirty&&gSes())gSave(gSes());G.reord=false;gmRender();G.sw={i:0,ses:true,cast:[],secrets:[]};gSw()}else gNew()}
+  if(a==='create'){if(GGUIDE){G.wz={i:1,kind:v||G.kind};gWz()}else gForm(v)}
+  if(a==='addact'&&s){if(GGUIDE){G.sw={i:0,cast:[],secrets:[]};gSw()}else gAct({dataset:{g:'addsc'}})}
+  if(a==='set'){gSet()}
+  if(a==='guide'){GGUIDE=v==='1';gLS('spl.gmguide',GGUIDE?'1':'0');gSet()}
   if(a==='sw'){G.sw={i:0,cast:[],secrets:[]};gSw()}
   if(a==='scpick'&&s){const x=s.scenes[+v];if(x){G.sw={i:0,only:true,sc:+v,cast:(x.cast||[]).slice(),secrets:[]};gSw()}}
   if(a==='swpick'&&G.sw){const id=b.dataset.id,c=G.sw.cast,k=c.indexOf(id);if(k<0)c.push(id);else c.splice(k,1);gSw(1)}
