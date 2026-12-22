@@ -567,6 +567,21 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 @media(max-width:899px){.gsact b{flex-basis:100%}}
 @media(max-width:480px){#gm .ghd{gap:6px}#gm .hb,#gm .seg button{padding:0 9px;font-size:13px}#gm .hb.gsetb{padding:0 8px;min-width:36px}}
 
+/* import notes */
+.gimt{min-height:200px;white-space:pre-wrap;font-size:16px}
+.gimol{margin:6px 0 12px;padding-left:22px}.gimol li{margin:5px 0;line-height:1.45}
+.gimw h4{text-align:left;margin:18px 0 8px}
+.gimd{margin:12px 0 0}
+#gmd .gimw #imn,.gimr select{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:0 12px;font-size:16px}
+.gimr select{margin:6px 0 2px;font-size:14px}
+.gimr{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.gimr>div{flex:1;min-width:0;overflow-wrap:anywhere}.gimr b{font:400 16px "Paytone One",sans-serif}.gimr>div>b{display:block}
+.gimr .gcc b{font:800 13px Nunito,sans-serif}.gimr small{display:block;color:var(--muted);font-size:13px}.gimr small.w{color:#9a2d24;font-weight:700;margin-top:4px}
+.gimr p{margin:4px 0;white-space:pre-wrap;font-size:15px}.gimr ol{margin:6px 0;padding-left:20px;font-size:15px}.gimr .nt{font-style:italic;color:var(--muted)}.gimr .gcast{margin:6px 0}
+#gmd .gimc{appearance:auto;flex:none;width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--teal)}
+.gimq{background:#f4cd6e;color:var(--ink);border-radius:4px;padding:0 3px}
+.gimw .gbtn[disabled]{opacity:.45}
+
 @media(prefers-reduced-motion:reduce){#sel .sun{animation:none}.frame,nav.tabs button{transition:none}}
 </style>
 </head>
@@ -872,7 +887,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.4';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.5';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1418,7 +1433,7 @@ function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.lengt
   ${c.notes?`<div class="gsticky"><b>Notes to self</b><p>${esc(c.notes)}</p></div>`:''}</div>
   <div class="gnav"><button data-g="cur" data-v="${i-1}" ${i?'':'disabled'}>← Previous</button><button class="nx" data-g="cur" data-v="${i+1}" ${i<sc.length-1?'':'disabled'}>Next act →</button></div>${sn}${gQuick(1)}</div>`}
 function gPrep(s){const sc=s.scenes||[];
-  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini gnewact" data-g="addact">＋ New act</button><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows act by act, with each act's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
+  return `<div class="gprep"><div class="gsact"><b>${esc(s.name||'Untitled session')}</b><button class="mini gnewact" data-g="addact">＋ New act</button><button class="mini" data-g="imp">📥 Import notes</button><button class="mini" data-g="arc">${s.archived?'↩ Unarchive':'🗄 Archive'}</button><button class="mini del" data-g="delses">🗑 Delete session</button>${G.ask==='ses'?`<div class="gask" role="alert"><span>Delete this whole session for good?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}</div><p class="gtip">Plan the session here before game night. In <b>Play</b> it shows act by act, with each act's numbered secrets. Your typing is kept on this device as you go; press <b>Save</b> to store it for good.</p>
   <label for="gp_name">Session name</label><input id="gp_name" data-p="name" value="${esc(s.name||'')}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">
   <label for="gp_notes">Session notes <small>· the big picture and reminders for the whole night</small></label><textarea class="k" id="gp_notes" data-p="notes">${esc(s.notes||'')}</textarea>
   ${sc.map((x,j)=>`<div class="gpsc"><div class="r"><b>Act ${j+1}</b><button data-g="mv" data-v="${j}" data-d="-1" ${j?'':'disabled'} aria-label="Move act up">↑</button><button data-g="mv" data-v="${j}" data-d="1" ${j<sc.length-1?'':'disabled'} aria-label="Move act down">↓</button><button data-g="del" data-v="${j}" aria-label="Delete act">🗑</button></div>${G.ask==='sc'+j?`<div class="gask" role="alert"><span>Delete act ${j+1}?</span><button data-g="no">No, keep it</button><button class="y" data-g="yes">Yes, delete</button></div>`:''}
@@ -1442,18 +1457,19 @@ function gmRender(){if(!gLive())return;
   document.querySelectorAll('#gm .seg [data-g=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.mode));
   const s=gSes(),keep=['#gwho','#gmain','#gstage'].map(k=>$(k).scrollTop);
   $('#gwho').innerHTML=gWho();$('#gstage').innerHTML=gStage();
-  $('#gmain').innerHTML=!G.sessions?'<p class="loading">Opening the desk…</p>':!s?`<div class="gempty"><b>Welcome behind the desk</b>Create a session, plan its acts in Prep, then run it in Play.<br><button class="gbtn" data-g="new">Create a session</button></div>`:G.mode==='prep'?gPrep(s):gPlay(s);
+  $('#gmain').innerHTML=!G.sessions?'<p class="loading">Opening the desk…</p>':!s?`<div class="gempty"><b>Welcome behind the desk</b>Create a session, plan its acts in Prep, then run it in Play.<br><button class="gbtn" data-g="new">Create a session</button> <button class="gbtn alt" data-g="imp">📥 Import notes</button></div>`:G.mode==='prep'?gPrep(s):gPlay(s);
   ['#gwho','#gmain','#gstage'].forEach((k,i)=>{$(k).scrollTop=keep[i]});
   [['who','#gwho'],['main','#gmain'],['stage','#gstage']].forEach(([k,id])=>$(id).classList.toggle('mon',G.mob===k));
   document.querySelectorAll('#gm .gmtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G.mob));
+  gImAuto();
 }
 function gBar(){const w=$('#gsv');if(!w)return;w.textContent=G.dirty?'Unsaved changes':'All saved ✓';w.classList.toggle('dirty',!!G.dirty)}
 function gDraft(s){if(!gLive())return;s._t=Date.now();G.dirty=true;gLS('spl.gmdraft',JSON.stringify(s));gBar()}
-async function gSave(s){if(!gLive())return;G.dirty=false;s._t=Date.now();gLog({a:'save',id:s.id});gLS('spl.gmdraft');const {id,...doc}=s;gBar();if(!S.db)return;
-  try{await S.db.doc(gN('gmsessions')+'/'+id).set(doc);gBar()}catch(e){const w=$('#gsv');if(w)w.textContent='Could not save: '+(e.message||e)}}
+async function gSave(s){if(!gLive())return;G.dirty=false;s._t=Date.now();gLog({a:'save',id:s.id});gLS('spl.gmdraft');const {id,...doc}=s;gBar();if(!S.db)return false;
+  try{await S.db.doc(gN('gmsessions')+'/'+id).set(doc);gBar();return true}catch(e){const w=$('#gsv');if(w)w.textContent='Could not save: '+(e.message||e);return false}}
 const gScene=()=>({id:'sc'+Date.now().toString(36)+Math.floor(Math.random()*999),title:'',text:'',secrets:[],notes:''});
-function gNew(o){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:o?.name||'',order:Date.now(),scenes:o?.scenes||[gScene()],notes:'',stage:[],cur:0};
-  G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');gSave(s);gmRender();if(!o)setTimeout(()=>$('#gp_name')?.focus(),50)}
+function gNew(o){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:o?.name||'',order:Date.now(),scenes:o?.scenes||[gScene()],notes:o?.notes||'',stage:[],cur:0};
+  G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');G.lastSave=gSave(s);gmRender();if(!o)setTimeout(()=>$('#gp_name')?.focus(),50)}
 function gStageAdd(id){const s=gSes();if(!s||!id)return;s.stage=[...(s.stage||[])];if(!s.stage.includes(id))s.stage.push(id);gSave(s);gmRender()}
 function gOpen(id){const e=gFind(id);if(!e)return;const s=gSes(),on=s&&(s.stage||[]).includes(id);
   $('#gmdin').innerHTML=`<div class="hd">${gSheet(e).hero?'':gIco(e,1)}<h3>${esc(e.name)}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div>${e.sub?`<div class="tag" style="font:20px Yellowtail,cursive;color:var(--muted);margin:2px 0 8px">${esc(e.sub)}</div>`:''}${gDet(e,true)}${s?`<button class="gbtn" data-g="stage" data-id="${esc(e.id)}" ${on?'disabled':''}>${on?'On stage ✓':'Bring on stage'}</button>`:''}
@@ -1620,12 +1636,210 @@ function gExp(){const inc=!!G.expNotes,t=gExpText(inc),n=(G.gb||[]).length;
   <p class="gexpok" id="gexpok" role="status">${n?'':'Nothing added or edited yet.'}</p>`;
   $('#gmd').classList.add('on');$('#gmdin').scrollTop=0}
 function gExpDone(msg){GEXP=Date.now();gLSset('spl.gmexp',String(GEXP));const o=$('#gexpok');if(o)o.textContent=msg;const w=document.createElement('div');w.innerHTML=gWho();const h=$('#gwho h3');if(h)h.replaceWith(w.querySelector('h3'))}
+async function gCopy(x){try{await navigator.clipboard.writeText(x.value);return true}catch(e){}x.focus();x.select();try{return document.execCommand('copy')}catch(e){return false}}
 async function gExpAct(a){const t=$('#gexpt')?.value||'';
   if(a==='expcopy'){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
     if(!ok){const x=$('#gexpt');x.focus();x.select();try{ok=document.execCommand('copy')}catch(e){}}
     gExpDone(ok?'Copied ✓ Now paste it into WhatsApp.':'Couldn\'t copy automatically: the text is selected, press Ctrl+C (or long-press → Copy).')}
   if(a==='expshare'){try{await navigator.share({title:'Southport GM export',text:t});gExpDone('Shared ✓')}catch(e){}}
   if(a==='expdl'){const u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='southport-gm-export-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);gExpDone('Saved ✓')}}
+// ---------- import: notes the GM's own Claude wrote out from photos (plain text, "SOUTHPORT GM IMPORT v1") ----------
+// parse -> review with tick boxes -> save. Nothing is saved before the review; existing entries only ever get notes added.
+const IMK={ACT:'act',PERSON:'person',PLACE:'place',CLUE:'clue',CASE:'case','QUICK NOTE':'quick'};
+const IMF={head:{SESSION:'name','SESSION NOTES':'notes'},act:{CAST:'cast','WHAT HAPPENS':'text',SECRET:'secret','NOTES TO SELF':'notes'},entry:{GROUP:'group',LINE:'sub',STATUS:'status','GM NOTES':'notes'},quick:{}};
+function gImParse(raw){const out={name:'',notes:'',acts:[],entries:[],quick:[],extra:[]};
+  let ls=String(raw||'').replace(/\r\n?/g,'\n').replace(/[\u200b\u200e\u200f\ufeff]/g,'').replace(/\u00a0/g,' ').split('\n').filter(l=>!/^\s*```/.test(l));
+  const mk=ls.findIndex(l=>/SOUTHPORT GM IMPORT/i.test(l));out.ok=mk>=0;if(mk>=0)ls=ls.slice(mk+1);
+  let cur=out,type='head',key=null;
+  const put=(k,v,fresh)=>{if(k==='secret'){if(fresh)cur.secrets.push(v);else cur.secrets[cur.secrets.length-1]+='\n'+v}else cur[k]=fresh&&!cur[k]?v:(cur[k]||'')+'\n'+v};
+  for(const l0 of ls){const l=l0.replace(/\s+$/,''),bare=l.replace(/^[\s>#*_]+/,'').replace(/[*_]+$/,'');
+    const h=bare.match(/^={2,}\s*(ACT|PERSON|PLACE|CLUE|CASE|QUICK NOTE|END)\b\s*:?\s*(.*?)\s*=*$/i);
+    if(h){const t=h[1].toUpperCase();if(t==='END')break;const k=IMK[t],title=h[2].trim();out.ok=true;
+      if(k==='act'){cur={title,text:'',cast:'',secrets:[],notes:''};out.acts.push(cur);type='act';key='text'}
+      else if(k==='quick'){cur={text:title};out.quick.push(cur);type='quick';key='text'}
+      else{cur={kind:k,name:title,group:'',sub:'',status:'',notes:''};out.entries.push(cur);type='entry';key='notes'}continue}
+    const f=bare.match(/^([A-Z][A-Z ]+?)\s*:\s*[*_]*\s*(.*)$/),fk=f&&IMF[type][f[1]];
+    if(fk){key=fk;put(fk,f[2],true);continue}
+    if(!key){if(l.trim())out.extra.push(l.trim());continue}
+    put(key,l,key==='secret'&&!cur.secrets.length)}
+  const t=s=>String(s||'').replace(/\n{3,}/g,'\n\n').trim();
+  out.name=t(out.name);out.notes=t(out.notes);
+  out.acts=out.acts.map(a=>({title:t(a.title),text:t(a.text),notes:t(a.notes),secrets:a.secrets.map(t).filter(Boolean),cast:t(a.cast).split(/[;\n]+/).map(x=>x.replace(/^[-•\s]+/,'').trim()).filter(x=>x&&!/^(none|-)$/i.test(x))})).filter(a=>a.title||a.text||a.notes||a.secrets.length);
+  out.entries=out.entries.map(e=>({kind:e.kind,name:t(e.name),group:t(e.group),sub:t(e.sub),status:/solved|closed/i.test(e.status)?'solved':'open',notes:t(e.notes)})).filter(e=>e.name);
+  out.quick=out.quick.map(q=>({text:t(q.text)})).filter(q=>q.text);
+  return out}
+const gNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the /,'');
+// the entry this name already belongs to: same name, else the only one whose name contains all its words (or the reverse)
+function gImFind(name,kinds,list){const n=gNorm(name);if(!n)return null;const l=(list||gPeople()).filter(e=>(!kinds||kinds.includes(e.kind)));
+  const same=l.find(e=>gNorm(e.name)===n);if(same)return same;const w=n.split(' '),inn=(a,b)=>a.every(x=>b.includes(x));
+  const c=l.filter(e=>{const m=gNorm(e.name).split(' ');return inn(w,m)||(m.join('').length>3&&inn(m,w))});return c.length===1?c[0]:null}
+const gImHas=(e,t)=>!t||gNorm(e.notes||'').includes(gNorm(t));
+const gImT=s=>esc(s).replace(/\[\?\s*([^\]]*)\]/g,'<mark class="gimq">$1?</mark>');
+// …/#import opens Import notes straight away (used by the GM's Claude), once he is clocked in and everything has loaded
+let GIMP=/^#import$/.test(location.hash);
+function gImAuto(){if(!GIMP||!G.sessions||!G.gb||!G.qn||!S.board||!$('#gm').classList.contains('on'))return;GIMP=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}gImOpen()}
+addEventListener('hashchange',()=>{if(gLive()&&location.hash==='#import'){GIMP=true;gImAuto()}});
+const GURL=GLIVE&&location.protocol==='https:'?location.origin+location.pathname:'https://kavishapro-oss.github.io/southport-staff-ledger/';
+function gImOpen(){if(!G.im)G.im={v:'paste',text:''};if(G.im.v==='done'&&!G.im.bad)G.im={v:'paste',text:''};gIm()}
+function gImRead(){const im=G.im;im.text=$('#imt')?.value||'';const d=gImParse(im.text);
+  const n=d.acts.length+d.entries.length+d.quick.length+(d.notes?1:0);
+  if(!im.text.trim()){im.err='Paste the text from Claude first.';return gIm()}
+  if(!d.ok||!n){im.err="This doesn't look like notes from the skill. Copy the whole block from Claude, from SOUTHPORT GM IMPORT to END.";return gIm()}
+  im.err='';im.d=d;im.off={};im.same={};const s=gSes();
+  im.dest=!s||(d.name&&gNorm(d.name)!==gNorm(s.name))?'new':'cur';
+  d.entries.forEach((e,i)=>{const m=gImFind(e.name,[e.kind],gPeople().filter(x=>!x.id.startsWith('r-')));im.same[i]=m?m.id:'';if(m&&gImHas(m,e.notes))im.off['e'+i]=true});
+  d.quick.forEach((q,i)=>{if((G.qn||[]).some(x=>gNorm(x.text)===gNorm(q.text)))im.off['q'+i]=true});
+  gImDest();im.v='review';gIm()}
+// acts already in the session you are adding to start unticked, so pasting twice doesn't double them
+function gImDest(){const im=G.im,s=gSes(),cur=im.dest==='cur'&&s;im.d.acts.forEach((a,i)=>{if(cur&&(s.scenes||[]).some(x=>gNorm(x.title)===gNorm(a.title)&&gNorm(a.title)))im.off['a'+i]=true;else delete im.off['a'+i]});
+  if(cur&&im.d.notes&&gNorm(s.notes||'').includes(gNorm(im.d.notes)))im.off.n=true;else delete im.off.n}
+function gImCast(a){const im=G.im,yes=[],no=[];
+  a.cast.forEach(c=>{const fresh=im.d.entries.findIndex((e,i)=>!im.off['e'+i]&&!im.same[i]&&gNorm(e.name)===gNorm(c));
+    if(fresh>=0)return yes.push({n:im.d.entries[fresh].name,k:im.d.entries[fresh].kind,fresh});
+    const m=gImFind(c);if(m)yes.push({n:m.name,k:m.kind,id:m.id});else no.push(c)});return {yes,no}}
+function gIm(){const im=G.im,s=gSes();let b='',h='Import notes';
+  if(im.v==='paste')b=`<p class="gtip">Take a photo of your notes in your own Claude app and say <b>“scan my GM notes”</b>. Copy the block it gives you and paste it here. You check everything before it's saved.</p>
+    <textarea class="gexpt gimt" id="imt" placeholder="Paste here…" aria-label="Notes from Claude">${esc(im.text||'')}</textarea><p class="gferr" id="gferr" role="alert">${esc(im.err||'')}</p>
+    <button class="gbtn" data-g="imread">Check my notes →</button><button class="gbtn alt" data-g="imset">First time? Set up your Claude</button>`;
+  if(im.v==='setup'){h='Set up your Claude';b=`<ol class="gimol"><li>Copy this text and send it to your Claude.</li><li>Claude makes a skill called <b>Southport GM notes</b>. Save it.</li><li>From then on, send photos of your notes and say <b>“scan my GM notes”</b>.</li><li>To let Claude put them in here for you, use it on a computer with <b>Claude in Chrome</b> turned on, and stay clocked in as GM in that Chrome. Otherwise, copy and paste.</li></ol>
+    <textarea class="gexpt" id="gexpt" readonly aria-label="Setup text for Claude">${esc(gImPrompt())}</textarea><button class="gbtn" data-g="imcopy">📋 Copy setup text</button><p class="gexpok" id="gexpok" role="status"></p><p class="gwzh">It lists the names in your Who's who, so Claude can spell them right. You only do this once.</p><button class="gbtn alt" data-g="imback">← Back</button>`}
+  if(im.v==='review'){h='Check your notes';const d=im.d,ck=(k,l)=>`<input type="checkbox" class="gimc" data-imk="${k}" ${im.off[k]?'':'checked'} aria-label="Add ${esc(l)}">`;
+    const q=(im.text.match(/\[\?/g)||[]).length,ppl=gPeople().filter(x=>!x.id.startsWith('r-'));
+    const n=[...d.acts.map((_,i)=>'a'+i),...d.entries.map((_,i)=>'e'+i),...d.quick.map((_,i)=>'q'+i),...(d.notes?['n']:[])].filter(k=>!im.off[k]).length;
+    b=`<p class="gtip">Untick anything you don't want. Nothing is saved until you press Add.${q?` <mark class="gimq">Marked words</mark> are ones Claude wasn't sure it read right.`:''}</p>
+    <div class="gwzg gimd" role="group" aria-label="Where the acts go"><button data-g="imdest" data-v="new" aria-pressed="${im.dest==='new'}">New session</button>${s?`<button data-g="imdest" data-v="cur" aria-pressed="${im.dest==='cur'}">Add to “${esc(s.name||'Untitled session')}”</button>`:''}</div>
+    ${im.dest==='new'?`<label class="gwzl" for="imn">Session name</label><input id="imn" value="${esc(d.name)}" placeholder="e.g. S2 E14 · The library job" autocomplete="off">`:''}
+    ${d.notes?`<h4>Session notes</h4><div class="gimr">${ck('n','session notes')}<div><p>${gImT(d.notes)}</p></div></div>`:''}
+    ${d.acts.length?`<h4>Acts</h4>`+d.acts.map((a,i)=>{const c=gImCast(a);return `<div class="gimr">${ck('a'+i,a.title||'act')}<div><b>${gImT(a.title||'Untitled act')}</b>${im.dest==='cur'&&s&&(s.scenes||[]).some(x=>gNorm(x.title)===gNorm(a.title)&&a.title)?'<small class="w">An act with this name is already in the session</small>':''}${a.text?`<p>${gImT(a.text)}</p>`:''}
+      ${c.yes.length?`<div class="gcast">${c.yes.map(x=>`<span class="gcc" style="--flag:${BFLAG[x.k]}">${gIco({kind:x.k})}<b>${gImT(x.n)}</b></span>`).join('')}</div>`:''}${c.no.length?`<small class="w">Not in Who's who, so they go in this act's notes: ${gImT(c.no.join(', '))}</small>`:''}
+      ${a.secrets.length?`<ol>${a.secrets.map(x=>`<li>${gImT(x)}</li>`).join('')}</ol>`:''}${a.notes?`<p class="nt">${gImT(a.notes)}</p>`:''}</div></div>`}).join(''):''}
+    ${d.entries.length?`<h4>Who's who</h4>`+d.entries.map((e,i)=>{const m=im.same[i]&&ppl.find(x=>x.id===im.same[i]);return `<div class="gimr">${ck('e'+i,e.name)}<div><b>${gImT(e.name)}</b><small>${esc(GKIND1[e.kind])}${m?'':' · '+esc(e.group||'New from notes')}${e.kind==='case'&&!m?' · '+e.status:''}</small>
+      <select data-ims="${i}" aria-label="What to do with ${esc(e.name)}"><option value="">Create as new</option>${ppl.filter(x=>x.kind===e.kind).map(x=>`<option value="${esc(x.id)}"${m&&m.id===x.id?' selected':''}>Add notes to: ${esc(x.name)}</option>`).join('')}</select>
+      ${m&&gImHas(m,e.notes)?'<small class="w">Nothing new to add here</small>':''}${e.sub?`<p><i>${gImT(e.sub)}</i></p>`:''}${e.notes?`<p>${gImT(e.notes)}</p>`:''}</div></div>`}).join(''):''}
+    ${d.quick.length?`<h4>Quick notes</h4>`+d.quick.map((x,i)=>`<div class="gimr">${ck('q'+i,'quick note')}<div><p>${gImT(x.text)}</p></div></div>`).join(''):''}
+    ${d.extra.length?`<h4>Couldn't place these lines</h4><p class="gwzh" style="text-align:left">They won't be added. Go back to move them if you need them.</p><div class="gimr"><div><p>${gImT(d.extra.join('\n'))}</p></div></div>`:''}
+    <div class="gwzn"><button class="gbtn alt" data-g="imback">← Back</button><button class="gbtn" data-g="imadd" ${n?'':'disabled'}>✓ Add ${n} item${n===1?'':'s'}</button></div>`}
+  if(im.v==='done'){h='Notes added';b=`<ul class="gimol">${im.sum.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="gexpok" id="gimok" role="status">${esc(im.st)}</p>${im.bad?'<button class="gbtn" data-g="imretry">Try again</button>':''}<button class="gbtn${im.bad?' alt':''}" data-g="mclose">See them in Prep</button>`}
+  const y=im.v==='review'&&$('#gmdin .gwz.gimw[data-v=review]')?$('#gmdin').scrollTop:0;
+  $('#gmdin').innerHTML=`<div class="hd"><h3>${h}</h3><button class="x" data-g="mclose" aria-label="Close">×</button></div><div class="gwz gimw" data-v="${im.v}">${b}</div>`;
+  $('#gmd').classList.add('on');$('#gmdin').scrollTop=y}
+function gImAdd(){const im=G.im,d=im.d,on=k=>!im.off[k],w=[],sum=[],now=Date.now(),pl=(n,a,b)=>n+' '+(n===1?a:b||a+'s'),J=x=>JSON.parse(JSON.stringify(x));
+  if(!S.db){im.st='Not connected yet. Try again in a moment.';return}
+  const nm=($('#imn')?.value||'').trim(),ids={};let made=0,noted=0;
+  d.entries.forEach((e,i)=>{if(!on('e'+i))return;const base=im.same[i]&&gFind(im.same[i]);let x;
+    if(base){const old=(G.gb||[]).find(y=>y.id===base.id),add=[e.sub&&gNorm(e.sub)!==gNorm(base.sub)?e.sub:'',e.notes].filter(t=>t&&!gImHas(base,t)).join('\n');if(!add)return;noted++;
+      x={...(old||{over:true}),id:base.id,kind:base.kind,name:base.name,group:base.group,sub:base.sub||'',...(base.kind==='case'?{status:base.status||'open'}:{}),notes:[base.notes,add].filter(Boolean).join('\n\n'),n:old?.n||now,_t:now}}
+    else{made++;x={id:'gm-'+e.kind[0]+now.toString(36)+i+Math.floor(Math.random()*99),kind:e.kind,name:e.name,group:e.group||'New from notes',sub:e.sub,notes:e.notes,n:now+i,_t:now,...(e.kind==='case'?{status:e.status}:{})};ids[i]=x.id}
+    G.gone.delete(x.id);G.gb=[...(G.gb||[]).filter(y=>y.id!==x.id),x];const {id,...doc}=x;w.push(()=>S.db.doc(gN('gmboard')+'/'+id).set(J(doc)))});
+  const casts=d.acts.map(gImCast);
+  const sc=d.acts.map((a,i)=>({a,i})).filter(({i})=>on('a'+i)).map(({a,i})=>{const c=casts[i];return {...gScene(),title:a.title,text:a.text,secrets:a.secrets.map(t=>({t,shown:false})),
+    notes:[a.notes,c.no.length?'Also in this act: '+c.no.join(', '):''].filter(Boolean).join('\n'),cast:[...new Set(c.yes.map(x=>x.id||ids[x.fresh]).filter(Boolean))]}});
+  const notes=d.notes&&on('n')?d.notes:'';let s=gSes();
+  if(im.dest==='new'&&(sc.length||notes)){gNew({name:nm||d.name||'Imported notes · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}),scenes:sc.length?sc:[gScene()],notes});s=gSes();let p0=G.lastSave;const s0=s;w.push(()=>{const p=p0||gSave(s0);p0=null;return p});sum.push('New session: '+s.name)}
+  else if(s&&(sc.length||notes)){const keep=(s.scenes||[]).filter(x=>x.title||x.text||x.notes||(x.cast||[]).length||(x.secrets||[]).some(y=>y.t));s.scenes=[...keep,...sc];if(!s.scenes.length)s.scenes=[gScene()];if(notes)s.notes=[s.notes,notes].filter(Boolean).join('\n\n');const s0=s;w.push(()=>gSave(s0))}
+  if(sc.length)sum.push(pl(sc.length,'act'));if(notes)sum.push('Session notes');
+  if(made)sum.push(pl(made,'new entry','new entries')+" in Who's who");if(noted)sum.push('Notes added to '+pl(noted,'existing entry','existing entries'));
+  let nq=0;d.quick.forEach((q,i)=>{if(!on('q'+i))return;nq++;const x={id:'q'+now.toString(36)+i+Math.floor(Math.random()*99),text:q.text,tag:'other',at:now+i,sess:s?s.id:'',sname:s?(s.name||''):'',done:false,_t:now};G.qn=[...(G.qn||[]),x];const {id,...doc}=x;w.push(()=>S.db.doc(gN('gmnotes')+'/'+id).set(J(doc)))});
+  if(nq)sum.push(pl(nq,'quick note'));if(!sum.length)sum.push('Nothing new to add');
+  gLog({a:'import',m:sum.join(', ').slice(0,120)});G.mode='prep';G.mob='main';gLS('spl.gmm','prep');gmRender();
+  G.im={v:'done',sum,w};gImSave(G.im)}
+// runs the saves; any that fail stay in the list for "Try again"
+async function gImSave(me){me.st='Saving…';me.bad=false;gIm();const say=()=>{if(G.im===me&&$('#gimok'))gIm()};
+  const slow=setTimeout(()=>{me.st='Still saving. Keep this page open until it says saved.';say()},10000);
+  const r=await Promise.all(me.w.map(async f=>{try{return (await f())!==false}catch(e){gLog({a:'imfail',m:String(e.message||e).slice(0,80)});return false}}));
+  clearTimeout(slow);me.w=me.w.filter((_,i)=>!r[i]);me.bad=me.w.length>0;me.st=me.bad?"Some of this didn't save. Check your connection, then try again before closing the page.":'All saved ✓';say()}
+// the text the GM sends to his own Claude once: it makes a skill that writes notes in the format gImParse reads
+function gImPrompt(){const by={};gPeople().forEach(e=>(by[e.kind]??=[]).push(e.name));
+  const gr=k=>[...new Set(gPeople().filter(e=>e.kind===k&&e.group).map(e=>e.group))].join('; ');
+  return `Please create a skill for me and give it to me to save. Name it "southport-gm-notes". If I already have a skill with that name, update it.
+
+Description for the skill: "Use when I send photos of, or paste, my Game Master notes for the Southport RPG, or say 'scan my GM notes'. Turns them into text I can paste into the Southport GM screen."
+
+Put everything below into the skill's instructions.
+
+# What this is for
+I am the Game Master of a tabletop RPG set in Southport. I write my notes by hand. You read them and write them out in the exact format below, so I can paste them into my GM screen under "Import notes".
+
+# Steps
+1. Read every photo carefully, in page order. If I say to scan my notes but there is no photo, ask me for it.
+2. If something important can't be read, ask me about it first, in one short message. Otherwise carry on.
+3. Reply with ONE code block in the format below. If it has any [?word] marks, list them under the block so I can correct them.
+4. Then check whether you have Claude in Chrome tools in this chat, including any you have to search for or load.
+   - If you do, ask me: "Auto export to your GM screen? Yes / No". Offer the two answers as buttons if you can. Then wait for my answer.
+   - If you don't, say: "Copy this into Import notes on your GM screen."
+5. If I say no, say: "Copy this into Import notes on your GM screen." If I say yes, follow "Auto export".
+6. If I ask for a correction, send the whole block again with the fix, then ask about auto export again.
+
+# Auto export
+My yes covers adding this one block to my GM screen. Ask again for every new block.
+1. In Chrome, open a new tab at ${GURL}#import
+2. The "Import notes" box opens by itself after a few seconds. If you see a passcode page, the character select page or the GM login instead, ask me to clock in as Game Master in that tab, and wait. Never ask me for a password and never type one. Once I'm in, "Import notes" opens by itself, or use the "Import notes" button in Prep.
+3. Put the whole block in the box, from SOUTHPORT GM IMPORT v1 to === END, without the \`\`\` lines. Fill the box in one go rather than typing it key by key. Check that the first and last lines are there, then press "Check my notes".
+4. Read the "Check your notes" page and compare it with the block. Stop there, tell me what you see and let me finish it myself if any of these is true:
+   - a word is still marked as unsure
+   - lines are listed under "Couldn't place these lines"
+   - something is missing, or notes are about to be added to the wrong entry
+   Items that are already unticked are there from before. Leave them unticked.
+5. If all is well, press the "Add" button once. Wait for "All saved". If it says some of it didn't save, press "Try again" once.
+6. Tell me in one or two lines what was added, and leave the tab open.
+Do nothing else on that site: don't edit, delete or share anything, and never press "Share with players". If the page doesn't respond after two tries, stop and tell me to copy and paste the block instead.
+
+# Rules
+- Only write what is in my notes. Never invent plot, names, secrets or details. You may fix spelling and turn shorthand into short, clear sentences.
+- Wrap any word you are unsure of like this: [?word]. If you can't read it at all, write [?unreadable].
+- Leave out crossed-out text. Follow arrows and margin notes to where they belong.
+- An act is one scene or part of the session. If my notes have no clear acts, split them where the place or situation changes.
+- Anything the players don't know yet is a SECRET. Use one SECRET line for each.
+- CAST lists the people, places, clues and cases in that act, separated by semicolons. Use the names in "Known names" exactly when they match.
+- Write a PERSON, PLACE, CLUE or CASE block for each new one, and for a known one only if my notes say something new about it. Don't write a block for something that is only mentioned.
+- Leftover ideas that fit nowhere become a QUICK NOTE.
+- Leave out any line or block that has nothing in it. Keep the CAPITAL labels and the === lines exactly as shown, in plain text with no bold and no bullets before the labels.
+
+# Format
+\`\`\`
+SOUTHPORT GM IMPORT v1
+SESSION: name of the session
+SESSION NOTES: the big picture and reminders for the whole night
+
+=== ACT: title of the act
+CAST: name; name; name
+WHAT HAPPENS: setup, read-aloud text and hooks (can run over several lines)
+SECRET: one secret
+SECRET: another secret
+NOTES TO SELF: reminders for running this act
+
+=== PERSON: name
+GROUP: one of the groups below, or a new one
+LINE: who they are, in one short line
+GM NOTES: what only I should know
+
+=== PLACE: name
+GROUP: group
+LINE: what it is, in one short line
+GM NOTES: what only I should know
+
+=== CLUE: name
+GROUP: group
+LINE: what it is, in one short line
+GM NOTES: what only I should know
+
+=== CASE: name
+GROUP: group
+STATUS: open or solved
+LINE: one-line summary
+GM NOTES: what only I should know
+
+=== QUICK NOTE: the note
+
+=== END
+\`\`\`
+
+# Groups
+${['person','place','clue','case'].map(k=>`- ${BKINDS[k]}: ${gr(k)||'(none yet)'}`).join('\n')}
+
+# Known names
+This list may be out of date, so a name that isn't here can still be right.
+${['person','place','clue','case'].map(k=>`- ${BKINDS[k]}: ${(by[k]||[]).join('; ')||'(none yet)'}`).join('\n')}`}
 function gDice(){const h=G.hist;
   $('#gdice').innerHTML=`<div class="r1"><b>Dice</b><button data-g="dclose" aria-label="Close dice">×</button></div>
   <div class="cnt">How many <button data-g="dn" data-v="-1" aria-label="Fewer dice">−</button><span>${G.dn}</span><button data-g="dn" data-v="1" aria-label="More dice">+</button></div>
@@ -1685,6 +1899,14 @@ function gAct(b,ev){if(!gLive())return;const a=b.dataset.g,v=b.dataset.v,s=gSes(
   if(a==='qclr'){G.ask='qclr';gmRender()}
   if(a==='qclry'){G.ask=null;(G.qn||[]).filter(x=>x.done).forEach(x=>{G.gone.add(x.id);if(S.db)S.db.doc(gN('gmnotes')+'/'+x.id).delete().catch(()=>{})});G.qn=(G.qn||[]).filter(x=>!x.done);gmRender()}
   if(a==='qmake'){const x=(G.qn||[]).find(y=>y.id===b.dataset.id);if(x){const l=x.text.split('\n'),nm=l[0].slice(0,70);gForm(x.tag,null,{name:nm,notes:x.text,qid:x.id})}}
+  if(a==='imp'&&G.sessions){G.pick=false;gImOpen()}
+  if(a==='imread'&&G.im)gImRead();
+  if(a==='imset'&&G.im){G.im.text=$('#imt')?.value||'';G.im.err='';G.im.v='setup';gIm()}
+  if(a==='imback'&&G.im){G.im.v='paste';gIm()}
+  if(a==='imdest'&&G.im?.d){const n=$('#imn');if(n)G.im.d.name=n.value.trim();G.im.dest=v;gImDest();gIm()}
+  if(a==='imadd'&&G.im?.d){gImAdd();return}
+  if(a==='imretry'&&G.im?.bad)gImSave(G.im);
+  if(a==='imcopy'){gCopy($('#gexpt')).then(ok=>{const o=$('#gexpok');if(o)o.textContent=ok?'Copied ✓ Now send it to your Claude.':"Couldn't copy automatically: the text is selected, press Ctrl+C (or long-press → Copy)."})}
   if(a==='exp'){gExp()}
   if(['expcopy','expshare','expdl'].includes(a)){gExpAct(a)}
   if(a==='gedit'){G.ask=null;gForm(null,b.dataset.id)}
@@ -1725,7 +1947,9 @@ $('#gdice').addEventListener('click',e=>{if(!gLive()||e.__gm)return;e.__gm=1;con
 $('#gmd').addEventListener('keydown',e=>{if(gLive()&&G.sw&&e.target.id==='wzin'&&e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();gSwNext(false);return}if(gLive()&&G.sw&&e.target.id==='wzsec'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const t=e.target;if(t.value.trim()){G.sw.secrets.push(t.value.trim());gSw(1);setTimeout(()=>$('#wzsec')?.focus(),30)}return}if(!gLive()||!G.wz||e.target.id!=='wzin'||e.key!=='Enter'||e.isComposing)return;if(e.target.tagName==='TEXTAREA'&&e.shiftKey)return;if(e.target.tagName==='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();gWzNext(false)});
 $('#gmd').addEventListener('submit',e=>{if(!gLive())return;e.preventDefault();if(e.target.id==='gform')gFormSave(e.target)});
 $('#gmd').addEventListener('input',e=>{if(!gLive()||e.target.id!=='gswq'||!G.sw)return;const q=e.target.value.toLowerCase();G.sw.q=e.target.value;document.querySelectorAll('#gmd .gcc.pick').forEach(x=>{x.style.display=!q||x.dataset.s.includes(q)?'':'none'})});
-$('#gmd').addEventListener('change',e=>{if(!gLive())return;if(e.target.id==='gexn'){G.expNotes=e.target.checked;$('#gexpt').value=gExpText(G.expNotes);return}if(e.target.id==='gf_grp'){const n=$('#gf_ng');n.hidden=e.target.value!=='__new';if(!n.hidden)n.focus()}});
+$('#gmd').addEventListener('change',e=>{if(!gLive())return;
+  const im=G.im,k=e.target.dataset.imk,si=e.target.dataset.ims;if(im?.d&&(k||si!=null)){const n=$('#imn');if(n)im.d.name=n.value.trim();if(k){if(e.target.checked)delete im.off[k];else im.off[k]=true}else{im.same[si]=e.target.value;delete im.off['e'+si]}gIm();return}
+  if(e.target.id==='gexn'){G.expNotes=e.target.checked;$('#gexpt').value=gExpText(G.expNotes);return}if(e.target.id==='gf_grp'){const n=$('#gf_ng');n.hidden=e.target.value!=='__new';if(!n.hidden)n.focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){gClose();if(G.pick){G.pick=false;gmRe()}$('#gdice').classList.remove('on')}});
 document.addEventListener('click',e=>{if(G.pick&&e.target.isConnected&&!e.target.closest('.gpick')){G.pick=false;G.reord=false;$('#gpl').classList.remove('on');$('#gselb').setAttribute('aria-expanded','false')}});
 // prep fields save as you type
