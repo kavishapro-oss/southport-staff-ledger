@@ -1326,6 +1326,8 @@ async function connect(code){
   db.collection('board').onSnapshot(q=>{if(q.empty&&q.metadata?.fromCache)return;S.board=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.n??999)-(b.n??999));if(S.tab==='board')rerender()},()=>{S.board=[];if(S.tab==='board')rerender()});
   db.collection('notes').onSnapshot(q=>{q.docs.forEach(d=>S.notes[d.id]=d.data());done('notes');rerender()},()=>{});
 }
+// sw.js keeps the app itself on the device, so it opens with no internet; persist() asks the browser not to clear it (GitHub site only)
+if(!window.claude&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 // ---------- GM: secret login + GM screen (TEST version only) ----------
 // Long-press the badge on the select screen -> dial + GM word -> gold card punches in -> GM screen.
 // Test gate only: the word sits in this page and the test db is readable by anyone the artifact is shared with.
