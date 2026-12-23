@@ -296,6 +296,8 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .gwho .t{flex:1;min-width:0}.gwho b{display:block;font:400 15px/1.15 "Paytone One",sans-serif}
 .gwho small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gwho .gadd{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--panel2);color:var(--ink);font-weight:800;font-size:18px;line-height:1;margin:0}
+.gkar{flex:none;margin-left:auto;min-width:44px;padding:3px 6px;border-radius:10px;background:var(--panel2);text-align:center;line-height:1}
+.gkar small,.gchip>.h .gkar small{display:block;font-size:10px;font-weight:800;color:var(--muted)}.gkar b,.gchip>.h .gkar b{display:block;font:400 16px/1.1 "Paytone One",sans-serif}
 .gwho .gadd[disabled]{background:var(--teal);color:#fff;opacity:1}
 .gav{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--ink);background:#dfe9e6;display:grid;place-items:center;font:400 14px "Paytone One",sans-serif;color:var(--muted)}
 .gav img,.gav svg{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
@@ -858,6 +860,7 @@ function render(){
   if(m.contains(document.activeElement)&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))return; // don't wipe typing
   if(!S.ready){m.innerHTML=`<div class="wrap"><p class="loading">${S.dbFail?esc(S.dbFail):'Opening the ledger…'}</p></div>`;return}
   if(!S.char||!ROSTER.find(x=>x.id===S.char))return; // still on the select screen
+  S.pending=false;
   m.innerHTML=`<div class="wrap">${S.tab==='sheet'?vSheet():S.tab==='board'?vBoard():vLog()}<p class="ver">${verText()}</p></div>`;
   if(S.tab==='sheet')requestAnimationFrame(fxStart);
 }
@@ -887,7 +890,7 @@ function epCode(e){return e.dm||e.code||''}
 // ---------- board: built only from the DM's recaps in the group chat (no personal notes) ----------
 // board entries live in the database (collection 'board'), one document per entry: {kind,group,name,sub,status,facts:[{text,ep}],open:[],n}
 const BOARD=()=>S.board||[];
-const APP_VER='2.5';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
+const APP_VER='2.6';const verText=()=>(window.claude?.use?'Test version ':'Version ')+APP_VER;
 const BKINDS={case:'Cases',person:'People',place:'Places',clue:'Clues'};
 const BFLAG={case:'#e8804f',person:'#f4cd6e',place:'#8fd0c4',clue:'#a9c4e6'};
 const epOf=id=>{const s=S.sessions.find(x=>x.id===id);return s?epCode(s):id};
@@ -1170,19 +1173,27 @@ function fxFrame(ts){
     const S2=q.s*W;g.save();g.translate(q.x*W,q.y*H);g.rotate(q.r);g.scale(1,.45+.55*Math.abs(Math.sin(t*2+q.ph)));g.fillStyle=`rgba(${q.c},.85)`;g.beginPath();g.ellipse(0,0,S2,S2*.5,0,0,6.283);g.fill();g.restore()});
 }
 // ---------- saving ----------
-async function saveChar(patch){
-  if(!S.db)return;
-  const cur={...sheet(),...patch};delete cur.id;
-  S.chars[S.char]=cur;
-  try{await S.db.doc('chars/'+S.char).set(cur)}catch(e){flash('Could not save: '+(e.message||e))}
+// Only the changed fields are sent, so a device with an older copy can't undo the rest of the sheet.
+// `send` is for changing one key inside a map field, e.g. a single stat. Returns false if the save was refused.
+async function saveChar(patch,send=patch){
+  if(!S.db)return false;
+  S.chars[S.char]={...sheet(),...patch};
+  try{await S.db.doc('chars/'+S.char).set(send,{merge:true});return true}catch(e){flash('Could not save: '+(e.message||e));return false}
+}
+// Firestore only confirms a save once the server has it, so while offline the save stays unconfirmed.
+const waitText=()=>S.keep?'Saved on this device · waiting for connection':'Not saved yet · waiting for connection';
+async function showSaved(id,saving){
+  const say=t=>{const el=document.getElementById(id);if(el)el.textContent=t};
+  const slow=setTimeout(()=>say(waitText()),1500);
+  const ok=await saving;clearTimeout(slow);say(ok?'Saved':'');
 }
 function flash(t){const m=$('#main');const p=document.createElement('p');p.className='saved';p.textContent=t;m.prepend(p);setTimeout(()=>p.remove(),4000)}
 $('#main').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=sheet();
-  if(a==='stat'){const st={...(s.stats||{})},v=(st[b.dataset.k]??0)+(+b.dataset.d);st[b.dataset.k]=Math.max(0,Math.min(6,v));saveChar({stats:st});render()}
+  if(a==='stat'){const st={...(s.stats||{})};let v=(st[b.dataset.k]??0)+(+b.dataset.d);v=Math.max(0,Math.min(6,v));st[b.dataset.k]=v;saveChar({stats:st},{stats:{[b.dataset.k]:v}});render()}
   if(a==='strike'){const i=+b.dataset.i,n=(+s.strikes||0)>i?i:i+1;saveChar({strikes:n});render()}
   if(a==='look'){const h=b.closest('.hero');h.classList.add('big');h.classList.remove('show');$('#pvbg').classList.add('on');$('#pvx').classList.add('on');$('#pvx').focus()}
-  if(a==='edit'){$('#e_name').value=s.name||'';$('#e_tag').value=s.tagline||'';$('#e_abil').value=(s.abilities||[]).join('\n');$('#e_facts').value=(s.facts||[]).join('\n');$('#ovl').classList.add('on');$('#e_name').focus()}
+  if(a==='edit'){edWas=s;$('#e_name').value=s.name||'';$('#e_tag').value=s.tagline||'';$('#e_abil').value=(s.abilities||[]).join('\n');$('#e_facts').value=(s.facts||[]).join('\n');$('#ovl').classList.add('on');$('#e_name').focus()}
   if(a==='newgame'){saveChar({strikes:0});render()}
   if(a==='karma'){saveChar({karma:Math.max(0,(+s.karma||0)+(+b.dataset.d))});render()}
   if(a==='del'){const k=b.dataset.k,l=[...(s[k]||[])];l.splice(+b.dataset.i,1);saveChar({[k]:l});render()}
@@ -1198,24 +1209,39 @@ $('#main').addEventListener('submit',e=>{
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   const k=f.dataset.k;saveChar({[k]:[...(sheet()[k]||[]),v]});inp.value='';inp.blur();render();
 });
-$('#main').addEventListener('change',async e=>{
-  const t=e.target;
-  if(t.dataset.f){await saveChar({[t.dataset.f]:t.value});const sv=$('#sv_'+t.dataset.f);if(sv)sv.textContent='Saved'}
-  if(t.dataset.n&&S.db){
-    const k=S.char+'__'+t.dataset.n,doc={char:S.char,session:t.dataset.n,text:t.value,at:Date.now()};
-    S.notes[k]=doc;
-    try{await S.db.doc('notes/'+k).set(doc);const sv=document.getElementById('svn_'+t.dataset.n);if(sv)sv.textContent='Saved'}catch(err){flash('Could not save: '+(err.message||err))}
-  }
-});
-$('#main').addEventListener('focusout',()=>setTimeout(()=>{if(S.pending){S.pending=false;render()}},50));
+async function saveNote(session,text){
+  if(!S.db)return false;
+  const k=S.char+'__'+session,doc={char:S.char,session,text,at:Date.now()};S.notes[k]=doc;
+  try{await S.db.doc('notes/'+k).set(doc);return true}catch(e){flash('Could not save: '+(e.message||e));return false}
+}
+// Text boxes (data-f = sheet field, data-n = log note) save shortly after the typing stops,
+// on leaving the box, and when the page is hidden or closed.
+const TYPED={el:null,timer:null};
+function saveTyped(){
+  const t=TYPED.el;clearTimeout(TYPED.timer);TYPED.el=null;if(!t)return;
+  if(t.dataset.f)showSaved('sv_'+t.dataset.f,saveChar({[t.dataset.f]:t.value}));
+  else showSaved('svn_'+t.dataset.n,saveNote(t.dataset.n,t.value));
+}
+$('#main').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f&&!t.dataset.n)return;
+  clearTimeout(TYPED.timer);TYPED.el=t;TYPED.timer=setTimeout(saveTyped,800)});
+$('#main').addEventListener('change',saveTyped);
+addEventListener('pagehide',saveTyped);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveTyped()});
+// a redraw held back while typing also waits for the finger/mouse to lift, so the button being tapped isn't swapped out mid-tap
+const flushRender=()=>{if(S.pending&&!S.ptr)rerender()};
+$('#main').addEventListener('focusout',()=>setTimeout(flushRender,50));
+$('#main').addEventListener('pointerdown',()=>{S.ptr=true},true);
+['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>{if(S.ptr){S.ptr=false;setTimeout(flushRender,60)}}));
 
 const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+let edWas={}; // the sheet as it was when the edit form opened
 const closeEd=()=>$('#ovl').classList.remove('on');
 $('#e_cancel').addEventListener('click',closeEd);
 $('#ovl').addEventListener('click',e=>{if(e.target.id==='ovl')closeEd()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEd()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.char&&S.tab==='sheet')fxStart()});
-$('#edf').addEventListener('submit',e=>{e.preventDefault();saveChar({name:$('#e_name').value.trim()||sheet().name,tagline:$('#e_tag').value.trim(),abilities:lines($('#e_abil').value),facts:lines($('#e_facts').value)});closeEd();head();render()});
+$('#edf').addEventListener('submit',e=>{e.preventDefault();const now={name:$('#e_name').value.trim()||edWas.name,tagline:$('#e_tag').value.trim(),abilities:lines($('#e_abil').value),facts:lines($('#e_facts').value)},
+  patch=Object.fromEntries(Object.entries(now).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(edWas[k])));if(Object.keys(patch).length)saveChar(patch);closeEd();head();render()});
 const closePv=()=>{const h=document.querySelector('.hero.big');if(h){h.classList.remove('big');h.style.removeProperty('--px');h.style.removeProperty('--py');h.style.removeProperty('--pz')}$('#pvbg').classList.remove('on');$('#pvx').classList.remove('on');if(S.pending){S.pending=false;render()}};
 $('#pvx').addEventListener('click',closePv);$('#pvbg').addEventListener('click',closePv);
 // full image: drag to pan, pinch (or mouse wheel) to zoom in and out
@@ -1263,14 +1289,17 @@ function boot(d){
   if(!code){gate();return}
   connect(code);
 }
-function rerender(){if($('#pvx').classList.contains('on')){S.pending=true;return}const ae=document.activeElement;if($('#main').contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName)){S.pending=true;return}render()}
+function rerender(){if(S.ptr||$('#pvx').classList.contains('on')){S.pending=true;return}const ae=document.activeElement;if($('#main').contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName)){S.pending=true;return}render()}
 // Data lives in Firestore under parties/<passcode>/{chars,sessions,notes}.
 // Nobody can list parties, so only people who know the passcode can find the data.
 const normCode=v=>String(v||'').trim(); // case-sensitive
 let FS=null;
 function fsInit(){if(FS)return FS;if(!window.firebase||!window.LEDGER_FIREBASE)return null;
   const app=firebase.apps.length?firebase.app():firebase.initializeApp(window.LEDGER_FIREBASE);
-  FS=app.firestore();try{FS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}return FS}
+  FS=app.firestore();try{FS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  // keep the data and any unsent saves on this device, so both survive a lost connection and a closed page (S.keep = it worked)
+  FS.enablePersistence?.({synchronizeTabs:true}).then(()=>{S.keep=true},()=>{});
+  return FS}
 function partyDb(code){const root=fsInit().collection('parties').doc(code);
   return {doc:p=>{const [c,id]=p.split('/');return root.collection(c).doc(id)},collection:n=>root.collection(n)}}
 function gate(msg){show('gate');$('#g_err').textContent=msg||'';setTimeout(()=>$('#g_code').focus(),50)}
@@ -1285,14 +1314,17 @@ $('#gatef').addEventListener('submit',async e=>{e.preventDefault();const code=no
 async function connect(code){
   if(!code){try{code=LS&&LS.getItem('spl.code')}catch(e){}}
   if(!code||!fsInit()){gate();return}
-  const timer=setTimeout(()=>{if(!S.ready){S.dbFail='The ledger is taking a while. Check your connection, then reopen.';render()}},10000);
+  const timer=setTimeout(()=>{if(!S.ready){S.dbFail??='The ledger is taking a while. Check your connection, then reopen.';render()}},10000);
   const db=partyDb(code);
-  S.db=db;let got=0;const done=()=>{if(++got>=3){clearTimeout(timer);S.ready=true;S.dbFail=null}};
+  S.db=db;const got=new Set(),done=n=>{got.add(n);if(got.size>=3){clearTimeout(timer);S.ready=true;S.dbFail=null}};
   const denied=err=>{if(err&&err.code==='permission-denied'){try{LS&&LS.removeItem('spl.code')}catch(e){}gate('That passcode no longer works. Ask the group for the new one.')}else{S.dbFail='Could not read the ledger.';render()}};
-  db.collection('chars').onSnapshot(q=>{q.docs.forEach(d=>S.chars[d.id]=d.data());done();if($('#sel').classList.contains('on'))drawGrid();else{head();rerender()}},denied);
-  db.collection('sessions').onSnapshot(q=>{S.sessions=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.order||0)-(a.order||0));done();rerender()},()=>{});
-  db.collection('board').onSnapshot(q=>{S.board=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.n??999)-(b.n??999));if(S.tab==='board')rerender()},()=>{S.board=[];if(S.tab==='board')rerender()});
-  db.collection('notes').onSnapshot(q=>{q.docs.forEach(d=>S.notes[d.id]=d.data());done();rerender()},()=>{});
+  db.collection('chars').onSnapshot(q=>{
+    // offline with nothing kept on this device: "empty" only means unknown, so never show (or save) blank sheets
+    if(q.empty&&q.metadata?.fromCache){S.dbFail='No connection, and this device has no saved copy of the ledger yet. It will open by itself once you are back online.';render();return}
+    q.docs.forEach(d=>S.chars[d.id]=d.data());done('chars');if($('#sel').classList.contains('on'))drawGrid();else{head();rerender()}},denied);
+  db.collection('sessions').onSnapshot(q=>{S.sessions=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.order||0)-(a.order||0));done('sessions');rerender()},()=>{});
+  db.collection('board').onSnapshot(q=>{if(q.empty&&q.metadata?.fromCache)return;S.board=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.n??999)-(b.n??999));if(S.tab==='board')rerender()},()=>{S.board=[];if(S.tab==='board')rerender()});
+  db.collection('notes').onSnapshot(q=>{q.docs.forEach(d=>S.notes[d.id]=d.data());done('notes');rerender()},()=>{});
 }
 // ---------- GM: secret login + GM screen (TEST version only) ----------
 // Long-press the badge on the select screen -> dial + GM word -> gold card punches in -> GM screen.
@@ -1349,12 +1381,12 @@ $('#gmback').addEventListener('click',()=>show('sel'));
 // ---------- GM screen ----------
 function gmEnter(){if(GLIVE&&!GKEY){gLS('spl.gm');show('sel');return}show('gm');gmSub();gmRender()}
 const gU=u=>{if(typeof u==='function')window.__gmUnsub.push(u)};
-function gmSub(){if(G.subbed)return;if(!S.db){setTimeout(gmSub,400);return}G.subbed=true;
+function gmSub(){if(G.subbed)return;if(!S.db){setTimeout(gmSub,400);return}G.subbed=true;gWait(Promise.resolve(),true);
   gU(S.db.collection(gN('gmsessions')).onSnapshot(q=>{const loc=new Map((G.sessions||[]).map(x=>[x.id,x])),seen=new Set();
     const out=q.docs.map(d=>{const v={id:d.id,...d.data()},l=loc.get(d.id);seen.add(d.id);return l&&(l._t||0)>(v._t||0)?l:v});
     for(const l of loc.values())if(!seen.has(l.id)&&!G.gone.has(l.id)&&Date.now()-(l._t||0)<20000)out.push(l);
-    if(!G.drafted){G.drafted=true;let d=null;try{d=JSON.parse(LS&&LS.getItem('spl.gmdraft')||'null')}catch(e){}
-      if(d&&d.id){const k=out.findIndex(x=>x.id===d.id);if(k<0||(d._t||0)>(out[k]._t||0)){if(k<0)out.push(d);else out[k]=d;G.dirty=true;G.sel=d.id}}}
+    if(!G.drafted){G.drafted=true;const d=gDraftGet();
+      if(d&&d.id){const k=out.findIndex(x=>x.id===d.id);if(k<0||(d._t||0)>(out[k]._t||0)){if(k<0)out.push(d);else out[k]=d;G.dirty=true;G.sel=d.id}else gLS('spl.gmdraft')}}
     G.sessions=out.sort((a,b)=>(b.order||0)-(a.order||0));gmRe()},()=>{G.sessions=G.sessions||[];gmRe()}));
   gU(S.db.collection(gN('gmchars')).onSnapshot(q=>{G.xc={};q.docs.forEach(d=>{const v=d.data();G.xc[v.board||d.id]={id:d.id,...v}});gmRe()},()=>{}));
   gU(S.db.collection(gN('gmboard')).onSnapshot(q=>{const loc=new Map((G.gb||[]).map(x=>[x.id,x])),seen=new Set();
@@ -1396,11 +1428,13 @@ const GICON={
  case:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2V18.6c0 .6.4 1 1 1h15c.6 0 1-.4 1-1V9.4c0-.6-.4-1-1-1h-7.6L10.2 6.2H4.5c-.6 0-1 .4-1 1z"/><path d="M8 13.4h8M8 16.2h5"/></svg>'};
 const gIco=(e,big)=>`<span class="gav ic${big?' big':''}" style="--fl:${BFLAG[e.kind]||'#dfe9e6'}">${GICON[e.kind]||GICON.person}</span>`;
 function gAv(e){const p=gSheet(e).pic;return p?`<span class="gav">${p}</span>`:gIco(e)}
+// the karma a player has now, from their own sheet (view only here). Only the party: other sheets in the GM's list aren't live.
+function gKarma(e){if(!gChar(e))return '';const k=S.chars[e.rid]?.karma;return `<span class="gkar"><small>Karma</small><b>${num(k)}</b></span>`}
 const GKIND1={case:'case',person:'person',place:'place',clue:'clue'};
 function gWho(){const q=G.q.trim().toLowerCase(),has=!!gSes(),st=new Set(gSes()?.stage||[]);
   const hit=e=>!q||[e.name,e.sub,e.group,e.notes,...(e.facts||[]).map(f=>f.text)].join(' ').toLowerCase().includes(q);
   const groups={};gPeople().filter(e=>e.kind===G.kind&&hit(e)).forEach(e=>(groups[e.group]??=[]).push(e));
-  const row=e=>`<div class="gwho" data-g="who" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}" role="button" tabindex="0">${gAv(e)}<span class="t"><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span>${has?`<button class="gadd" data-g="stage" data-id="${esc(e.id)}" ${st.has(e.id)?'disabled aria-label="On stage"':`aria-label="Bring ${esc(e.name)} on stage"`}>${st.has(e.id)?'✓':'+'}</button>`:''}</div>`;
+  const row=e=>`<div class="gwho" data-g="who" data-id="${esc(e.id)}" style="--flag:${BFLAG[e.kind]}" role="button" tabindex="0">${gAv(e)}<span class="t"><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span>${gKarma(e)}${has?`<button class="gadd" data-g="stage" data-id="${esc(e.id)}" ${st.has(e.id)?'disabled aria-label="On stage"':`aria-label="Bring ${esc(e.name)} on stage"`}>${st.has(e.id)?'✓':'+'}</button>`:''}</div>`;
   const nx=gExpCount();
   return `<h3>Who's who<button class="gexp" data-g="exp" title="Make a text note of everything you've added or edited, to send to Kavisha">📤 Export changes${nx?`<i>${nx}</i>`:''}</button></h3>
   <div class="gkinds" role="group" aria-label="Sections">${Object.entries(BKINDS).map(([k,n])=>`<button data-g="kind" data-v="${k}" aria-pressed="${G.kind===k}">${n}</button>`).join('')}</div>
@@ -1422,7 +1456,7 @@ const gQIn=()=>G.mode==='play'&&!!gSes();
 function gStage(){return gStage0()+(gQIn()?'':gQuick())}
 function gStage0(){const s=gSes();if(!s)return `<h3>On stage</h3><p class="gdrop">Pick or create a session first.</p>`;
   const l=(s.stage||[]).map(gFind).filter(Boolean);
-  return `<h3>On stage<small>${l.length?l.length+' this session':''}</small></h3>${l.map(e=>`<div class="gchip${G.open===e.id?' open':''}"><div class="h"><button class="o" data-g="tog" data-id="${esc(e.id)}" aria-expanded="${G.open===e.id}">${gAv(e)}<span><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span></button><button class="x" data-g="unstage" data-id="${esc(e.id)}" aria-label="Take ${esc(e.name)} off stage">×</button></div>${G.open===e.id?gDet(e):''}</div>`).join('')}
+  return `<h3>On stage<small>${l.length?l.length+' this session':''}</small></h3>${l.map(e=>`<div class="gchip${G.open===e.id?' open':''}"><div class="h"><button class="o" data-g="tog" data-id="${esc(e.id)}" aria-expanded="${G.open===e.id}">${gAv(e)}<span><b>${esc(e.name)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span>${gKarma(e)}</button><button class="x" data-g="unstage" data-id="${esc(e.id)}" aria-label="Take ${esc(e.name)} off stage">×</button></div>${G.open===e.id?gDet(e):''}</div>`).join('')}
   <div class="gdrop">${l.length?'Drag more in here':'Drag people, places or clues here (or tap +) to keep them handy this session. Tap one to see more.'}</div>`}
 function gPlay(s){const sc=s.scenes||[],i=Math.max(0,Math.min(+s.cur||0,sc.length-1)),c=sc[i];
   const sn=s.notes?`<div class="gsticky s"><b>Session notes</b><p>${esc(s.notes)}</p></div>`:'';
@@ -1445,7 +1479,7 @@ function gPrep(s){const sc=s.scenes||[];
   <button class="mini addsec" data-g="addsec" data-v="${j}">+ Secret ${(x.secrets?.length||1)+1}</button>
   <label>Notes to self</label><textarea class="k" data-s="${j}" data-k="notes" style="min-height:90px">${esc(x.notes||'')}</textarea></div>`).join('')}
   <div class="gscadd"><button class="gbtn" data-g="addact">+ Add act</button></div>
-  <div class="gbar"><span class="gsv${G.dirty?' dirty':''}" id="gsv" role="status">${G.dirty?'Unsaved changes':'All saved ✓'}</span><button class="sv" data-g="savenow">Save</button><button class="dn" data-g="done">Done · go to Play →</button></div></div>`}
+  <div class="gbar"><span class="gsv${G.dirty?' dirty':''}" id="gsv" role="status">${esc(gBarText())}</span><button class="sv" data-g="savenow">Save</button><button class="dn" data-g="done">Done · go to Play →</button></div></div>`}
 function gmRender(){if(!gLive())return;
   const ss=G.sessions||[];if(G.sessions&&!ss.some(s=>s.id===G.sel)){G.sel=(ss.find(s=>!s.archived)||ss[0])?.id||null}
   const cs=gSes();$('#gselb span').textContent=cs?(cs.name||'Untitled session'):'No session yet';$('#gselb').setAttribute('aria-expanded',!!G.pick);$('#gpl').classList.toggle('on',!!G.pick);
@@ -1463,10 +1497,23 @@ function gmRender(){if(!gLive())return;
   document.querySelectorAll('#gm .gmtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G.mob));
   gImAuto();
 }
-function gBar(){const w=$('#gsv');if(!w)return;w.textContent=G.dirty?'Unsaved changes':'All saved ✓';w.classList.toggle('dirty',!!G.dirty)}
-function gDraft(s){if(!gLive())return;s._t=Date.now();G.dirty=true;gLS('spl.gmdraft',JSON.stringify(s));gBar()}
-async function gSave(s){if(!gLive())return;G.dirty=false;s._t=Date.now();gLog({a:'save',id:s.id});gLS('spl.gmdraft');const {id,...doc}=s;gBar();if(!S.db)return false;
-  try{await S.db.doc(gN('gmsessions')+'/'+id).set(doc);gBar();return true}catch(e){const w=$('#gsv');if(w)w.textContent='Could not save: '+(e.message||e);return false}}
+// G.wait: 0 = the database has everything, 1 = just sent, 2 = no answer yet (offline)
+const gBarText=()=>G.err?'Could not save: '+G.err:G.dirty?'Unsaved changes':G.wait===2?(S.keep?'Saved on this device · waiting for connection':'Not saved yet · keep this page open'):G.wait?'Saving…':'All saved ✓';
+// follows every unsent save, including ones left from an earlier visit; without that call (Claude test version) it follows just this save
+let gWaitN=0,gWaitT=null;
+function gWait(saving,first){const n=++gWaitN;clearTimeout(gWaitT);G.wait=first?0:G.wait===2?2:1;
+  gWaitT=setTimeout(()=>{if(n===gWaitN){G.wait=2;gBar()}},1500);
+  const end=()=>{if(n!==gWaitN)return;clearTimeout(gWaitT);G.wait=0;gBar()};
+  (typeof FS!=='undefined'&&FS?.waitForPendingWrites?FS.waitForPendingWrites():saving).then(end,end)}
+const gDraftGet=()=>{try{return JSON.parse(LS&&LS.getItem('spl.gmdraft')||'null')}catch(e){return null}};
+function gBar(){const w=$('#gsv');if(!w)return;w.textContent=gBarText();w.classList.toggle('dirty',!!G.dirty)}
+function gDraft(s){if(!gLive())return;s._t=Date.now();G.dirty=true;G.err=null;gLS('spl.gmdraft',JSON.stringify(s));gBar()}
+// the draft on this device is only dropped once the database has confirmed the save
+async function gSave(s){if(!gLive())return;const t=s._t=Date.now(),cur=s.id===G.sel;gLog({a:'save',id:s.id});
+  if(cur)gLS('spl.gmdraft',JSON.stringify(s));if(!S.db)return false;
+  if(cur)G.dirty=false;G.err=null;const {id,...doc}=s,saving=S.db.doc(gN('gmsessions')+'/'+id).set(doc);gWait(saving);gBar();
+  try{await saving;const d=gDraftGet();if(d&&d.id===id&&d._t===t)gLS('spl.gmdraft');return true}
+  catch(e){G.err=e.message||String(e);if(cur&&s.id===G.sel)G.dirty=true;gBar();return false}}
 const gScene=()=>({id:'sc'+Date.now().toString(36)+Math.floor(Math.random()*999),title:'',text:'',secrets:[],notes:''});
 function gNew(o){if(G.dirty&&gSes())gSave(gSes());const s={id:'g'+Date.now().toString(36),name:o?.name||'',order:Date.now(),scenes:o?.scenes||[gScene()],notes:o?.notes||'',stage:[],cur:0};
   G.sessions=[s,...(G.sessions||[])];G.sel=s.id;G.mode='prep';G.mob='main';gLS('spl.gms',s.id);gLS('spl.gmm','prep');G.lastSave=gSave(s);gmRender();if(!o)setTimeout(()=>$('#gp_name')?.focus(),50)}
