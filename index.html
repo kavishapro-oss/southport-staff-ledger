@@ -185,6 +185,10 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 .loading{color:var(--muted);text-align:center;padding:40px 0}
 #gate{z-index:50;background:linear-gradient(180deg,#8fd3e6 0%,#c9ecee 40%,#f8f0d4 75%);align-items:center;justify-content:center;padding:20px}
 #gate form{width:100%;max-width:380px;background:var(--panel);border:4px solid var(--ink);border-radius:20px;padding:22px 20px;box-shadow:0 12px 28px rgba(38,54,74,.25)}
+#vk{z-index:50;background:linear-gradient(180deg,#8fd3e6 0%,#c9ecee 40%,#f8f0d4 75%);align-items:center;justify-content:center;padding:20px}
+.vkc{width:100%;max-width:380px;background:var(--panel);border:4px solid var(--ink);border-radius:20px;padding:22px 20px;box-shadow:0 12px 28px rgba(38,54,74,.25);text-align:center}
+.vkc h1{font-size:32px}.vkc b{display:block;font-size:72px;line-height:1.1;margin:8px 0}.vkc p{min-height:48px;margin:0 0 14px;font-weight:700}
+.vkc .go{width:100%;background:var(--orange);font-size:17px}
 #gate h1{font-size:32px}#gate p{color:var(--muted);margin:8px 0 14px}
 #gate label{display:block;font-weight:800;margin-bottom:6px}
 #gate input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:0 12px;font-size:18px}
@@ -687,6 +691,13 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
   <p class="gerr" id="g_err" role="alert"></p>
   <button class="btn go" id="g_go">Let me in</button>
 </form></section>
+
+<section id="vk" class="scr" aria-label="Vic's karma"><div class="vkc">
+  <h1>Vic's karma</h1>
+  <b id="vk_n"></b>
+  <p id="vk_t" role="status"></p>
+  <button class="btn go" id="vk_go">Open the ledger</button>
+</div></section>
 
 <section id="gml" class="scr" aria-label="Game Master login">
   <div class="back" aria-hidden="true"><div class="ticks" id="gmticks"></div><div class="dial" id="gmdial"></div></div>
@@ -1296,6 +1307,11 @@ document.addEventListener('fullscreenchange',fsSync);document.addEventListener('
 function snap(){window.claude?.hot?.snapshot?.(()=>({char:S.char,tab:S.tab}))}
 function boot(d){
   d=d||{};S.tab=d.tab||savedTab()||'sheet';
+  // …/?vickarma=<n>, from Vic's Casebook: save Vic's karma for the GM screen, then wipe the link from the address bar
+  const vm=location.search.match(/[?&]vickarma=(\d{1,3})(?:&|$)/);
+  if(vm){history.replaceState(null,'',location.pathname);S.vk=+vm[1];
+    let vc=null;try{vc=LS&&LS.getItem('spl.code')}catch(e){}
+    if(vc)sendVic(vc);else gate();return}
   let c=d.char;if(!c){try{c=LS&&LS.getItem('spl.char')}catch(e){}}
   drawGrid();
   let gmOn=false;try{gmOn=LS&&LS.getItem('spl.gm')==='1'}catch(e){}
@@ -1309,6 +1325,17 @@ function boot(d){
   if(!code){gate();return}
   connect(code);
 }
+// Vic isn't in ROSTER, so players never see this doc; the GM screen reads its karma (gKarma in gm.js)
+async function sendVic(code){
+  const say=t=>{$('#vk_t').textContent=t};
+  show('vk');$('#vk_n').textContent=S.vk;say('Sending to the GM…');
+  if(!fsInit()){say('The ledger could not load. Check your connection, then tap Send in the Casebook again.');return}
+  const slow=setTimeout(()=>say(S.keep?'No connection yet. It is saved on this device and will send when the ledger is open with internet.':'No connection yet. Keep this page open until it says sent.'),2500);
+  try{await partyDb(code).doc('chars/vic').set({karma:S.vk},{merge:true});say('Sent to the GM ✓ You can close this page.')}
+  catch(e){if(e&&e.code==='permission-denied'){try{LS&&LS.removeItem('spl.code')}catch(x){}gate('That passcode no longer works. Ask the group for the new one.')}else say('Could not send it. Tap Send in the Casebook to try again.')}
+  finally{clearTimeout(slow)}
+}
+$('#vk_go').addEventListener('click',()=>location.reload());
 function rerender(){if(S.ptr||$('#pvx').classList.contains('on')){S.pending=true;return}const ae=document.activeElement;if($('#main').contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName)){S.pending=true;return}render()}
 // Data lives in Firestore under parties/<passcode>/{chars,sessions,notes}.
 // Nobody can list parties, so only people who know the passcode can find the data.
@@ -1328,6 +1355,7 @@ $('#gatef').addEventListener('submit',async e=>{e.preventDefault();const code=no
   try{if(!fsInit())throw new Error('setup');const d=await FS.collection('parties').doc(code).get();
     if(!d.exists){$('#g_err').textContent="That passcode isn't right. Check the group chat.";return}
     try{LS&&LS.setItem('spl.code',code)}catch(e){}$('#g_code').value='';$('#g_err').textContent='';
+    if(S.vk!=null){sendVic(code);return}
     if(S.char&&ROSTER.some(x=>x.id===S.char)){show('app');head();render()}else{drawGrid();show('sel')}connect(code)}
   catch(err){$('#g_err').textContent=err.message==='setup'?'The ledger is not set up yet.':'Could not reach the ledger. Check your connection.'}
   finally{$('#g_go').disabled=false}});
@@ -1340,7 +1368,8 @@ async function connect(code){
   const denied=err=>{if(err&&err.code==='permission-denied'){try{LS&&LS.removeItem('spl.code')}catch(e){}gate('That passcode no longer works. Ask the group for the new one.')}else{S.dbFail='Could not read the ledger.';render()}};
   db.collection('chars').onSnapshot(q=>{
     // offline with nothing kept on this device: "empty" only means unknown, so never show (or save) blank sheets
-    if(q.empty&&q.metadata?.fromCache){S.dbFail='No connection, and this device has no saved copy of the ledger yet. It will open by itself once you are back online.';render();return}
+    // (Vic's karma alone can be on the device too, see sendVic: that isn't a copy of the ledger)
+    if(q.metadata?.fromCache&&!q.docs.some(d=>ROSTER.some(c=>c.id===d.id))){S.dbFail='No connection, and this device has no saved copy of the ledger yet. It will open by itself once you are back online.';render();return}
     q.docs.forEach(d=>S.chars[d.id]=d.data());done('chars');if($('#sel').classList.contains('on'))drawGrid();else{head();rerender()}},denied);
   db.collection('sessions').onSnapshot(q=>{S.sessions=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.order||0)-(a.order||0));done('sessions');rerender()},()=>{});
   db.collection('board').onSnapshot(q=>{if(q.empty&&q.metadata?.fromCache)return;S.board=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.n??999)-(b.n??999));if(S.tab==='board')rerender()},()=>{S.board=[];if(S.tab==='board')rerender()});
@@ -1441,7 +1470,8 @@ const gChar=e=>e.rid&&ROSTER.find(x=>x.id===e.rid);
 function gSheet(e){const c=gChar(e);
   const im=u=>`<img src="${esc(u)}" alt="">`;
   if(c){const sh={...blank(c.id),...(S.chars[c.id]||{})},p=safeUrl(sh.portrait)?portrait(c):'',h=safeUrl(sh.hero);return {sh,pic:p,hero:h?im(h):p}}
-  const x=G.xc[e.id];if(!x)return {sh:null,pic:'',hero:''};const u=safeUrl(x.portrait),hu=safeUrl(x.hero)||u;return {sh:{strikesMax:3,...x},pic:u?im(u):'',hero:hu?im(hu):''}}
+  const vk=e.id==='p-vic'?S.chars.vic?.karma:null; // sent from the Casebook, newer than the copied sheet
+  const x=G.xc[e.id];if(!x)return {sh:null,pic:'',hero:''};const u=safeUrl(x.portrait),hu=safeUrl(x.hero)||u;return {sh:{strikesMax:3,...x,...(vk!=null?{karma:vk}:{})},pic:u?im(u):'',hero:hu?im(hu):''}}
 // default icons per kind (alternate icons come later, in an edit mode)
 const GICON={
  person:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.6 20.2c.8-4.1 3.7-6.3 7.4-6.3s6.6 2.2 7.4 6.3"/></svg>',
@@ -1450,8 +1480,8 @@ const GICON={
  case:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2V18.6c0 .6.4 1 1 1h15c.6 0 1-.4 1-1V9.4c0-.6-.4-1-1-1h-7.6L10.2 6.2H4.5c-.6 0-1 .4-1 1z"/><path d="M8 13.4h8M8 16.2h5"/></svg>'};
 const gIco=(e,big)=>`<span class="gav ic${big?' big':''}" style="--fl:${BFLAG[e.kind]||'#dfe9e6'}">${GICON[e.kind]||GICON.person}</span>`;
 function gAv(e){const p=gSheet(e).pic;return p?`<span class="gav">${p}</span>`:gIco(e)}
-// the karma a player has now, from their own sheet (view only here). Only the party: other sheets in the GM's list aren't live.
-function gKarma(e){if(!gChar(e))return '';const k=S.chars[e.rid]?.karma;return `<span class="gkar"><small>Karma</small><b>${num(k)}</b></span>`}
+// the karma a player has now, from their own sheet (view only here). Only the party, and Vic once his Casebook has sent it (sendVic): other sheets in the GM's list aren't live.
+function gKarma(e){const vic=e.id==='p-vic'&&S.chars.vic?.karma!=null;if(!gChar(e)&&!vic)return '';const k=S.chars[vic?'vic':e.rid]?.karma;return `<span class="gkar"><small>Karma</small><b>${num(k)}</b></span>`}
 const GKIND1={case:'case',person:'person',place:'place',clue:'clue'};
 function gWho(){const q=G.q.trim().toLowerCase(),has=!!gSes(),st=new Set(gSes()?.stage||[]);
   const hit=e=>!q||[e.name,e.sub,e.group,e.notes,...(e.facts||[]).map(f=>f.text)].join(' ').toLowerCase().includes(q);
