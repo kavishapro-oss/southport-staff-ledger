@@ -86,8 +86,8 @@ h1,h2,h3{font-family:"Paytone One",Nunito,sans-serif;font-weight:400;margin:0;li
 /* ---------- app ---------- */
 #app{background:var(--bg)}
 #app header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--sky);border-bottom:4px solid var(--ink)}
-#app header .av img{object-position:50% 0}
-#app header .av{width:44px;height:44px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);flex:none;background:#dfe9e6}
+#app header .av img{position:absolute;left:0;top:0;width:100%;height:auto}
+#app header .av{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);flex:none;background:#dfe9e6}
 #app header h2{font-size:23px;flex:1;color:var(--ink)}
 #app header h2 small{display:block;font:15px "Yellowtail",cursive;color:var(--ink)}
 .fsb{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.75);color:var(--ink);display:grid;place-items:center;flex:none}
@@ -737,13 +737,15 @@ textarea{width:100%;min-height:150px;resize:vertical;border-radius:12px;border:2
 <script>
 {
 // Roster: fixed config. Sheet details live in the database (chars/<id>).
+// face = head and shoulders in the portrait, for the round header picture: [centre x, centre y, size], as fractions of the portrait's width.
+// Set it again if a character gets a new portrait.
 const ROSTER=[
- {id:'elara',name:'Elara',player:'Rizana',hue:'#e07a6a',r:'-1.5deg'},
- {id:'lilly',name:'Lilly',player:'Thilani',hue:'#f0b85a',r:'1deg'},
+ {id:'elara',name:'Elara',player:'Rizana',hue:'#e07a6a',r:'-1.5deg',face:[.5,.275,.546]},
+ {id:'lilly',name:'Lilly',player:'Thilani',hue:'#f0b85a',r:'1deg',face:[.594,.323,.638]},
  {id:'jules',name:'Jules',player:'Ahyab',hue:'#7cc7e8',r:'-.6deg'},
- {id:'zan',name:'Zan Trott',player:'Pemal',hue:'#e8804f',r:'1.4deg'},
+ {id:'zan',name:'Zan Trott',player:'Pemal',hue:'#e8804f',r:'1.4deg',face:[.296,.279,.554]},
  {id:'jab',name:'Jab Demons',player:'Darshan',hue:'#8fd0c4',r:'-1deg'},
- {id:'bolo',name:'Bolo21',player:'Sabreen',hue:'#d9c08a',r:'.7deg'}
+ {id:'bolo',name:'Bolo21',player:'Sabreen',hue:'#d9c08a',r:'.7deg',face:[.417,.304,.604]}
 ];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
@@ -763,6 +765,11 @@ function placeholder(c){
 function portrait(c){
   const u=safeUrl(S.chars[c.id]?.portrait);
   return u?`<img src="${esc(u)}" alt="">`:placeholder(c);
+}
+function headPic(c){
+  const u=safeUrl(S.chars[c.id]?.portrait);if(!u||!c.face)return portrait(c);
+  const [x,y,d]=c.face,pc=v=>(v/d*100).toFixed(1)+'%';
+  return `<img src="${esc(u)}" alt="" style="width:${pc(1)};left:${pc(d/2-x)};top:${pc(d/2-y)}">`;
 }
 function drawGrid(){
   const miss=ROSTER.filter(c=>!safeUrl(S.chars[c.id]?.portrait)).map(c=>c.name);
@@ -850,7 +857,7 @@ function enterApp(c){
 }
 function head(){
   const c=ROSTER.find(x=>x.id===S.char);if(!c)return;
-  $('#hav').innerHTML=portrait(c);
+  $('#hav').innerHTML=headPic(c);
   $('#hname').innerHTML=`${esc(c.name)}<small>On shift</small>`;
 }
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)punchIn(ROSTER.find(c=>c.id===b.dataset.c))});
