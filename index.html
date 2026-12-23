@@ -858,10 +858,17 @@ function render(){
   for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.t===S.tab);
   const m=$('#main');
   if(m.contains(document.activeElement)&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))return; // don't wipe typing
-  if(!S.ready){m.innerHTML=`<div class="wrap"><p class="loading">${S.dbFail?esc(S.dbFail):'Opening the ledger…'}</p></div>`;return}
+  if(!S.ready){S.html=null;m.innerHTML=`<div class="wrap"><p class="loading">${S.dbFail?esc(S.dbFail):'Opening the ledger…'}</p></div>`;return}
   if(!S.char||!ROSTER.find(x=>x.id===S.char))return; // still on the select screen
   S.pending=false;
-  m.innerHTML=`<div class="wrap">${S.tab==='sheet'?vSheet():S.tab==='board'?vBoard():vLog()}<p class="ver">${verText()}</p></div>`;
+  const html=`<div class="wrap">${S.tab==='sheet'?vSheet():S.tab==='board'?vBoard():vLog()}<p class="ver">${verText()}</p></div>`;
+  if(html!==S.html){ // nothing to do when a save is merely echoed back
+    // keep the same portrait when it hasn't changed, so its picture and animation carry on instead of restarting
+    const old=m.querySelector('.hero'),oldKey=S.heroKey;
+    m.innerHTML=S.html=html;
+    const hero=m.querySelector('.hero');S.heroKey=hero?S.char+hero.outerHTML:null;
+    if(hero&&old&&S.heroKey===oldKey)hero.replaceWith(old);
+  }
   if(S.tab==='sheet')requestAnimationFrame(fxStart);
 }
 const num=v=>v==null||v===''?'?':esc(v);
@@ -927,7 +934,7 @@ $('#bsh').addEventListener('click',e=>{
     requestAnimationFrame(()=>{const el=document.querySelector(`[data-a=ep][data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'})})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#bsh').classList.contains('on'))bClose()});
-$('#main').addEventListener('input',e=>{if(e.target.id!=='bq')return;S.bq=e.target.value;const w=document.createElement('div');w.innerHTML=vBoard();$('#blist').replaceWith(w.querySelector('#blist'))});
+$('#main').addEventListener('input',e=>{if(e.target.id!=='bq')return;S.bq=e.target.value;S.html=null;const w=document.createElement('div');w.innerHTML=vBoard();$('#blist').replaceWith(w.querySelector('#blist'))});
 
 function vLog(){
   if(!S.sessions.length)return `<p class="empty">No episodes in the log yet.</p>`;
